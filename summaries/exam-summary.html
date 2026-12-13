@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ملخص قبل الامتحان: بنية وتنظيم الحاسب 2</title>
+<meta name="description" content="أهم ما في المحاضرات العملية الأربع بصفحة واحدة، مع المحذوف وما جاء بالدورات السابقة.">
+<meta property="og:title" content="ملخص قبل الامتحان: بنية وتنظيم الحاسب 2">
+<meta property="og:description" content="أهم ما في المحاضرات العملية الأربع بصفحة واحدة، مع المحذوف وما جاء بالدورات السابقة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abubakr-alsheikh.github.io/computer-architecture-2/summaries/exam-summary.html">
+<meta property="og:locale" content="ar_AR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B6B60'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='13.3' cy='12' r='2'/%3E%3Ccircle cx='18.6' cy='12' r='2'/%3E%3Ccircle cx='24' cy='12' r='2'/%3E%3Ccircle cx='10.7' cy='20' r='2'/%3E%3Ccircle cx='16' cy='20' r='2'/%3E%3Ccircle cx='21.3' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+(function(){try{var q=new URLSearchParams(location.search).get('theme');var p=q||localStorage.getItem('study:theme')||'auto';
+var d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;
+document.documentElement.dataset.theme=d;document.documentElement.dataset.pref=p;}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F0; --surface:#FAFCFB; --surface-2:#E3E9E6; --line:#CBD4D0; --ctl:#7C8984;
+  --text:#14201B; --muted:#4F5E58;
+  --accent:#0B6B60; --accent-soft:#D6EEE9; --on-accent:#FFFFFF;
+  --tok:#1F4FB5; --tok-soft:#E1E9FB; --dat:#B3261E; --dat-soft:#FBE4E1; --hs:#6A3BB0; --hs-soft:#ECE3FA;
+  --ok:#1B6E45; --ok-soft:#DCF0E4; --bad:#B3261E; --bad-soft:#FBE4E1; --memo:#5E4700; --memo-soft:#FAEFC4;
+  --shadow:0 12px 36px rgb(10 24 18/.18); --grid:rgb(20 32 27/.05);
+  --r-ctl:6px; --r-card:10px; --ease:cubic-bezier(.2,.7,.2,1);
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --f-head:"Readex Pro","IBM Plex Sans Arabic","Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#111514; --surface:#181D1B; --surface-2:#212826; --line:#303936; --ctl:#6C7A75;
+  --text:#E3E9E6; --muted:#9BA9A3;
+  --accent:#5CC7B6; --accent-soft:#143029; --on-accent:#06201B;
+  --tok:#93B2FF; --tok-soft:#1B2643; --dat:#FF8F86; --dat-soft:#3B1D1A; --hs:#C6A6FF; --hs-soft:#2A2042;
+  --ok:#6FD6A0; --ok-soft:#14301F; --bad:#FF8F86; --bad-soft:#3B1D1A; --memo:#E8C95E; --memo-soft:#33290E;
+  --shadow:0 12px 36px rgb(0 0 0/.55); --grid:rgb(255 255 255/.035);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.85 var(--f-body);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main,footer{max-width:900px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--f-head);line-height:1.4;margin:0}
+h1{font-size:clamp(32px,5.6vw,48px);font-weight:700}
+h2{font-size:26px;font-weight:600;padding-bottom:8px;border-bottom:2px solid var(--text);margin-bottom:14px}
+h3{font-size:18.5px;font-weight:600;margin:28px 0 8px}
+h3 small{font:400 14px var(--f-body);color:var(--muted);margin-inline-start:6px}
+p{margin:8px 0;max-width:76ch}
+ul,ol{margin:8px 0;padding-inline-start:24px;max-width:76ch}li{margin:4px 0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+code{font:500 .88em var(--f-mono);direction:ltr;unicode-bidi:isolate;background:var(--surface-2);border-radius:4px;padding:1px 6px}
+td code{white-space:nowrap}
+.muted{color:var(--muted);font-size:15.5px}
+header{padding:36px 0 8px}
+.lead{font-size:18.5px;color:var(--muted);margin-top:10px}
+section{margin-top:56px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 24px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .sp{flex:1}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:600;font-size:15px;text-decoration:none}
+.home.alt{font-weight:500;margin-inline-start:10px}.home:hover{text-decoration:underline}.home svg{width:17px;height:17px}
+.btn{font:500 15px/1 var(--f-body);display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn.pri:hover{background:color-mix(in srgb,var(--text) 12%,var(--accent))}
+[hidden]{display:none!important}
+.toc{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;padding:12px 0;border-block:1px solid var(--line);font-size:15.5px}
+.toc a{text-decoration:none;padding:4px 0}.toc a:hover{text-decoration:underline}
+.full{float:left;font:500 15px/2.4 var(--f-body)}
+.seen{display:inline-block;vertical-align:middle;font:600 13px/1.8 var(--f-body);color:var(--memo);background:var(--memo-soft);border-radius:4px;padding:0 8px}
+.key{background:var(--accent-soft);border-radius:var(--r-ctl);padding:10px 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{font:600 15px/1.95 var(--f-mono);color:var(--accent);direction:ltr;text-align:right}dd{margin:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}.tw.pad{padding:10px}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}th{font-weight:600;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.masks td,.masks th{padding-inline:6px;text-align:center}.masks td:first-child,.masks th:first-child{text-align:start;padding-inline-start:12px;white-space:nowrap}
+pre.code{direction:ltr;text-align:left;font:500 14.5px/1.75 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px 16px;overflow-x:auto;margin:12px 0;white-space:pre}
+.cm{color:var(--muted)}.cm bdi{font-family:var(--f-body)}
+.ln{display:block;padding:0 8px}.ln.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}.ln.off{opacity:.55}
+.fr{display:flex;gap:3px;margin:12px 0;overflow-x:auto}
+.fr div{flex:1 1 auto;min-width:62px;text-align:center;padding:9px 6px;border-radius:4px;background:var(--surface-2);font:500 13px/1.5 var(--f-mono)}.fr b{display:block;font-size:14.5px}
+.fr .cs{background:var(--ok-soft);color:var(--ok)}.fr .cd{background:var(--tok-soft);color:var(--tok)}.fr .cp{background:var(--hs-soft);color:var(--hs)}.fr .ct{background:var(--dat-soft);color:var(--dat)}
+.lpt{display:block;width:100%;min-width:640px}.lpt .sh{fill:none;stroke:var(--ctl);stroke-width:2}
+.lpt circle{stroke-width:2}.lpt text{text-anchor:middle;fill:var(--text)}.lpt .nm{font:600 14px var(--f-mono)}.lpt .lb{font:600 14px var(--f-mono)}
+.lpt .d{fill:var(--tok-soft);stroke:var(--tok)}.lpt .n{fill:var(--ok-soft);stroke:var(--ok)}.lpt .o{fill:var(--dat-soft);stroke:var(--dat)}.lpt .g{fill:var(--surface-2);stroke:var(--ctl)}.lpt .ov{stroke:var(--text);stroke-width:1.6}
+.lg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}.lg span{font:600 13.5px/1.8 var(--f-mono);padding:0 8px;border-radius:4px}.lg .d{background:var(--tok-soft);color:var(--tok)}.lg .n{background:var(--ok-soft);color:var(--ok)}.lg .o{background:var(--dat-soft);color:var(--dat)}.lg .g{background:var(--surface-2)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:12px 16px;font-weight:500}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0;width:fit-content}
+.ans{border:1px solid var(--accent);border-radius:var(--r-ctl);background:var(--surface);padding:8px 16px;margin:8px 0}.ans:has(>.fr){padding:4px 12px}
+.tfs{list-style-position:outside;max-width:none}.tf{padding:12px 4px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:start}
+.tfs{counter-reset:t;padding:0;list-style:none}.tf p{margin:0;padding-top:4px}.tf p::before{counter-increment:t;content:counter(t) ". ";color:var(--muted);font-variant-numeric:tabular-nums}
+.tb{display:flex;gap:6px}.tb .btn{min-width:62px}.why{grid-column:1/-1;font-size:16px}
+.tf.r .why>b:first-child{color:var(--ok)}.tf.w .why>b:first-child{color:var(--dat)}
+.btn.good{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.btn.bad{background:var(--dat-soft);border-color:var(--dat);color:var(--dat)}.btn:disabled{cursor:default}.btn:disabled:not(.good,.bad){opacity:.5}
+.score{font-weight:600}.score:empty{display:none}
+.lab{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:16px 18px;margin:14px 0}.lab .q{background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+select{font:500 16px var(--f-mono);height:40px;padding:0 10px;margin-inline-start:6px;border-radius:var(--r-ctl);border:1px solid var(--ctl);background:var(--surface);color:var(--text);direction:ltr}
+.bits{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin:14px 0;font-size:15px}.br{display:flex;direction:ltr;gap:3px;margin-top:4px}
+.br i{flex:1;max-width:44px;text-align:center;font:600 15px/1.2 var(--f-mono);padding:6px 0;background:var(--surface-2);border-radius:4px}.br i small{display:block;font-size:12px;font-weight:500;color:var(--muted)}.br i.h{background:var(--accent);color:var(--on-accent)}.br i.h small{color:inherit}
+.big{font:600 40px/1.3 var(--f-mono);direction:ltr;text-align:center;margin-top:10px}
+footer{margin-top:64px;padding-block:16px 56px;font-size:15px;color:var(--muted)}
+body.recall [data-answer]:not(.shown){position:relative;cursor:pointer;color:transparent!important;background:repeating-linear-gradient(135deg,var(--surface-2) 0 8px,var(--surface) 8px 16px)}
+body.recall [data-answer]:not(.shown) *{visibility:hidden}
+body.recall [data-answer]:not(.shown)::after{content:"اكشف";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:14px;font-weight:600}
+@media (max-width:640px){main,footer{padding-inline:16px}.bar{padding-inline:12px;gap:6px}.bar .btn{padding:0 10px}#pr{display:none}.home.alt{margin:0}.two,.bits{grid-template-columns:1fr}.tf{grid-template-columns:1fr}.full{float:none;display:block;line-height:1.8}section{margin-top:44px}}
+@media print{:root,[data-theme=dark]{--bg:#fff;--surface:#fff;--surface-2:#f1f3f2;--text:#000;--muted:#333;--line:#bbb;--accent:#0B6B60;--accent-soft:#eef6f4}
+body{background:#fff;font-size:11.5px;line-height:1.55}.bar,.toc,.btn,footer,.full,#gen .lab,#sym,.tb,summary{display:none!important}main{max-width:none;padding:0}section{margin-top:18px}h1{font-size:24px}h2{font-size:16px;break-after:avoid;margin-bottom:6px}h3{font-size:13px;margin:10px 0 4px;break-after:avoid}table{font-size:11px}th,td{padding:3px 7px}.lead{font-size:12px}pre.code{font-size:10.5px;white-space:pre-wrap}.why{display:block!important}.why[hidden]{display:block!important}tr,pre,.fr,.lpt,.tf{break-inside:avoid}.muted,.why,dt{font-size:11px}.lpt{max-width:150mm}@page{margin:12mm}
+body.recall [data-answer]{color:inherit!important;background:none!important}body.recall [data-answer] *{visibility:visible!important}body.recall [data-answer]::after{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>كل الصفحات</a><a class="home alt" href="../exams/past-exams.html">دورات محلولة</a><span class="sp"></span><button class="btn" id="rc" type="button" aria-pressed="false">تسميع</button><button class="btn" id="th" type="button">المظهر</button><button class="btn" id="pr" type="button">طباعة</button></div>
+<main>
+<header>
+  <h1>ملخص قبل الامتحان</h1>
+  <p class="lead">أهم ما في المحاضرات الأربع بصفحة واحدة، مرتب حسب ما جاء بالدورات السابقة. العلامة <span class="seen">جاء بالامتحان</span> تعني أن الفكرة ظهرت فعلاً بورقة امتحان.</p>
+</header>
+<nav class="toc" aria-label="أقسام الصفحة"><a href="#plan">شكل الامتحان ومن أين تبدأ</a><a href="#del">المحذوف والمطلوب</a><a href="#usb">المحاضرة 1: USB</a><a href="#com">المحاضرة 2: منفذ COM و RS-232</a><a href="#reg">المحاضرة 3: مسجلات COM</a><a href="#lpt">المحاضرة 4: منفذ LPT</a><a href="#traps">أزواج يلعب عليها سؤال الصح والخطأ</a></nav>
+
+<section id="plan"><h2>شكل الامتحان ومن أين تبدأ</h2>
+<p>ورقتا الامتحان السابقتان لهما الشكل نفسه: 50 دقيقة، 30 علامة، أربعة أسئلة.</p>
+<div class="tw"><table><thead><tr><th>السؤال</th><th>العلامة</th><th>ماذا جاء</th><th>حضّر له</th></tr></thead><tbody>
+<tr><td>1</td><td>10</td><td>خمس عبارات صح أو خطأ</td><td>USB، إطار COM، المسجلات، توابع <bdi>C#</bdi></td></tr>
+<tr><td>2 و 3</td><td>5 + 5</td><td>أنماط النقل لجهاز، شرح رمز مثل <bdi>7N1</bdi>، رسم الإطار</td><td>الأنماط الأربعة، قراءة الرمز، رسمة الإطار</td></tr>
+<tr><td>4</td><td>10</td><td>كود LPT: حساس على قطب دخل وجهاز على قطب خرج</td><td><a href="../exams/past-exams.html#gen">مولّد المسألة</a></td></tr>
+</tbody></table></div>
+<p><b>وقتك ضيق؟</b> ادرس بهذا الترتيب: مسألة LPT، ثم أنماط USB، ثم الرمز والإطار، ثم جدول المسجلات، ثم التوابع.</p>
+</section>
+
+<section id="del"><h2>المحذوف والمطلوب</h2>
+<p>المصدر: منشور Blue Bits للرسمات المحذوفة لدفعة 25، والطلاب يقولون إن المقرر لم يتغير. إذا قالت المعيدة شيئاً مختلفاً، اعتمد كلامها.</p>
+<div class="tw"><table><thead><tr><th>الموضوع</th><th>محذوف</th><th>ابقَ حافظاً</th></tr></thead><tbody>
+<tr><td>رسومات USB</td><td>مخطط <bdi>USB Speed</bdi>، رسمة الـHub والطرفيات، شجرة Transfer، رسمة الـEndpoint</td><td>الأفكار نفسها: ما هو الـHub، وما هو الـEndpoint</td></tr>
+<tr><td>جدول PID</td><td>أعمدة <bdi>Value</bdi> و <bdi>Transfer types</bdi> و <bdi>Source</bdi> و <bdi>Bus speed</bdi>، وأسطر <bdi>DATA0, DATA1, DATA2, MDATA</bdi></td><td>اسم ووصف أنواع Token الأربعة و Handshake الأربعة</td></tr>
+<tr><td>أقطاب DB9</td><td>كل الأقطاب ما عدا 2 و 3</td><td>2 استقبال، 3 إرسال</td></tr>
+<tr><td>عناوين المنافذ</td><td>COM2 و COM3 و COM4</td><td>COM1 = <code>3F8</code></td></tr>
+<tr><td>مسجلات COM</td><td>FCR و MCR و MSR و Scratch، وعمود COM2</td><td>الثمانية الباقية</td></tr>
+</tbody></table></div>
+<p class="muted">زميل كتب بملاحظاته: «بعد سلايدات 31 حذف» بالمحاضرة الأولى. الرقم يخص سلايدات المعيدة، فطابقه مع نسختك.</p>
+</section>
+
+<section id="usb"><h2>المحاضرة 1: USB <a class="full" href="../practical/1-usb.html">الشرح الكامل</a></h2>
+<h3>أنماط النقل الأربعة <span class="seen">جاء بالامتحان</span></h3>
+<div class="tw"><table><thead><tr><th>النمط</th><th>متى</th><th>أجهزة</th><th>الحزم</th></tr></thead><tbody>
+<tr><td><b>Control</b></td><td data-answer>أول نمط عند وصل أي جهاز: قراءة معلوماته وإعطاؤه عنواناً</td><td data-answer>كل الأجهزة</td><td data-answer>Token, Data, Handshake</td></tr>
+<tr><td><b>Interrupt</b></td><td data-answer>بيانات قليلة بأوقات متفرقة، ويجب أن تصل بوقتها</td><td data-answer>ماوس، لوحة مفاتيح</td><td data-answer>Token, Data, Handshake</td></tr>
+<tr><td><b>Bulk</b></td><td data-answer>بيانات كبيرة تتحمل التأخير</td><td data-answer>طابعة، ماسح ضوئي، فلاش، قرص</td><td data-answer>Token, Data, Handshake</td></tr>
+<tr><td><b>Isochronous</b></td><td data-answer>زمن حقيقي، وقت التسليم مضمون، بلا تصحيح أخطاء</td><td data-answer><bdi>IP phone</bdi>، صوت، فيديو مباشر</td><td data-answer>Token, Data فقط</td></tr>
+</tbody></table></div>
+<p class="key">أي جهاز يسألونك عنه يستعمل <b>نمطين</b>: Control أولاً، ثم النمط المناسب لطبيعته.</p>
+<div class="two"><div><h3>أنواع Token <span class="seen">جاء بالامتحان</span></h3>
+<dl>
+<dt>OUT</dt><dd data-answer>الـHost يرسل بيانات للجهاز.</dd>
+<dt>IN</dt><dd data-answer>الجهاز يرسل بيانات للـHost.</dd>
+<dt>SOF</dt><dd data-answer>بداية الإطار ورقمه. للتزامن فقط، بلا بيانات.</dd>
+<dt>SETUP</dt><dd data-answer>إعداد الجهاز الذي يوصل لأول مرة وحجز عنوانه.</dd>
+</dl></div><div><h3>أنواع Handshake</h3>
+<dl>
+<dt>ACK</dt><dd data-answer>البيانات وصلت سليمة.</dd>
+<dt>NAK</dt><dd data-answer>المستقبل لا يستطيع الاستقبال، أو المرسل لا يستطيع الإرسال أو ليس عنده بيانات.</dd>
+<dt>STALL</dt><dd data-answer>الطلب لا تدعمه الطرفية.</dd>
+<dt>NYET</dt><dd data-answer>وصلت سليمة، لكنه غير جاهز لحزمة أخرى.</dd>
+</dl></div></div>
+<h3>حجم الحقول <span class="seen">جاء بالامتحان</span></h3>
+<div class="tw"><table><thead><tr><th>الحزمة</th><th>حقولها بالبت</th></tr></thead><tbody>
+<tr><td>Token</td><td data-answer><bdi>SYNC 8, PID 8, ADDR 7, ENDP 4, <b>CRC 5</b></bdi></td></tr>
+<tr><td>Data</td><td data-answer><bdi>SYNC 8, PID 8, DATA, <b>CRC 16</b></bdi></td></tr>
+<tr><td>Handshake</td><td data-answer><bdi>SYNC 8, PID 8</bdi>، بلا CRC</td></tr>
+</tbody></table></div>
+<p class="muted">حقل SYNC يصبح 32 بت بسرعة High.</p>
+<h3>المكونات <span class="seen">جاء بالامتحان</span></h3>
+<ul>
+<li><b>Host Controller:</b> يعطي العناوين، يتحقق من وصول الحزم، يراقب الحالة، يتبادل البيانات وينسقها، ويكتشف وصل الأجهزة وإزالتها.</li>
+<li><b>Root Hub:</b> الـHub الأساسي الملاصق للـHost. <b>لا يعطي عناوين.</b></li>
+<li><b>Functions:</b> الطرفيات.</li>
+<li>الجهاز الجديد عنوانه 0، ثم يأخذ عنواناً من 1 إلى 127. أول رسالة تخرج دائماً من الـHost.</li>
+<li>جهازان بسرعتين مختلفتين يعملان على سرعة الأبطأ.</li>
+</ul>
+<div class="two"><div><h3>السرعات</h3><p><bdi>USB 1.1</bdi>: <bdi>1.5</bdi> و <bdi>12 Mbps</bdi><br><bdi>USB 2.0</bdi>: <bdi>480 Mbps</bdi><br><bdi>USB 3.0</bdi>: <bdi>4.8 Gbps</bdi> (رقم المقرر)<br><bdi>USB 3.1</bdi>: <bdi>10 Gbps</bdi></p></div>
+<div><h3>أقطاب USB</h3><p>1 أحمر <code>+5V</code><br>2 أبيض <code>D-</code><br>3 أخضر <code>D+</code><br>4 أسود <code>GND</code></p></div></div>
+</section>
+
+<section id="com"><h2>المحاضرة 2: منفذ COM و <bdi>RS-232</bdi> <a class="full" href="../practical/2-com-rs232.html">الشرح الكامل</a></h2>
+<h3>النمطان <span class="seen">جاء بالامتحان</span></h3>
+<div class="tw"><table><thead><tr><th></th><th>متزامن</th><th>غير متزامن</th></tr></thead><tbody>
+<tr><td>خط Clock</td><td data-answer>موجود، يوفره المرسل</td><td data-answer>غير موجود، كل طرف له ساعته</td></tr>
+<tr><td>بتات <bdi>start, parity, stop</bdi></td><td data-answer>لا يضيفها</td><td data-answer>يضيفها للمزامنة وكشف الخطأ</td></tr>
+</tbody></table></div>
+<p class="key">منفذ COM (<bdi>RS-232</bdi>) من النمط <b>غير المتزامن</b>، وكذلك USB حسب الملف.</p>
+<h3>رسمة الإطار <span class="seen">جاء بالامتحان</span></h3>
+<div class="fr" dir="ltr"><div class="ci" style="flex-grow:2"><b>idle</b><span>1111…</span></div><div class="cs" style="flex-grow:1"><b>Start</b><span>0</span></div><div class="cd" style="flex-grow:4"><b>Data</b><span>5, 6, 7, 8 bits</span></div><div class="cp" style="flex-grow:2.6"><b>Parity</b><span>none, even, odd, mark, space</span></div><div class="ct" style="flex-grow:2"><b>Stop</b><span>1 (1, 1.5, 2 bits)</span></div><div class="ci" style="flex-grow:1.2"><b>Next</b><span>byte</span></div></div>
+<ul>
+<li>المنطق 1 يقابله <code>-15V</code>، والمنطق 0 يقابله <code>+15V</code>. الخط الخامل (idle) سلسلة واحدات.</li>
+<li>المسافة حتى 100 قدم، والسرعة حتى <bdi>20 kbps</bdi>.</li>
+<li>يجب أن يتفق الطرفان على السرعة نفسها، وإلا تضيع البيانات.</li>
+</ul>
+<h3>قراءة الرمز <span class="seen">جاء بالامتحان</span></h3>
+<p>الترتيب: <b>عدد بتات البيانات، ثم حرف الـparity، ثم مدة الـstop</b>. مثال <code>8E1</code>: ثماني بتات بيانات، parity زوجي، والـstop مدته بت واحد.</p>
+<div class="tw"><table><thead><tr><th>الحرف</th><th>النوع</th><th>البت المضاف</th></tr></thead><tbody>
+<tr><td>N</td><td data-answer>None</td><td data-answer>لا يضيف بتاً</td></tr>
+<tr><td>E</td><td data-answer>Even</td><td data-answer>يجعل عدد الواحدات زوجياً</td></tr>
+<tr><td>O</td><td data-answer>Odd</td><td data-answer>يجعل عدد الواحدات فردياً</td></tr>
+<tr><td>M</td><td data-answer>Mark</td><td data-answer>دائماً 1</td></tr>
+<tr><td>S</td><td data-answer>Space</td><td data-answer>دائماً 0</td></tr>
+</tbody></table></div>
+<p class="key">الإعدادات الافتراضية: <b><code>9600 8N1</code></b>. الإعدادات القديمة: <code>9600 7E2</code>.</p>
+<h3>خصائص وتوابع <bdi>C#</bdi> <span class="seen">جاء بالامتحان</span></h3>
+<div class="tw"><table><thead><tr><th>الاسم</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td><code>PortName</code></td><td data-answer>اسم المنفذ الفيزيائي، مثل <code>COM1</code></td></tr>
+<tr><td><code>BaudRate</code></td><td data-answer>سرعة المنفذ</td></tr>
+<tr><td><code>DataBits</code></td><td data-answer>حجم البيانات</td></tr>
+<tr><td><code>Parity</code> و <code>StopBits</code></td><td data-answer>إعداد الـparity، ومدة التوقف</td></tr>
+<tr><td><code>Open()</code> و <code>Close()</code></td><td data-answer>فتح المنفذ وإغلاقه</td></tr>
+<tr><td><code>Write()</code></td><td data-answer>كتابة عدد <b>محدد</b> من البايتات</td></tr>
+<tr><td><code>WriteLine()</code></td><td data-answer>كتابة سلسلة نصية <b>غير محددة</b> العدد</td></tr>
+<tr><td><code>Read()</code></td><td data-answer>قراءة عدد <b>محدد</b> من المحارف</td></tr>
+<tr><td><code>ReadLine()</code></td><td data-answer>قراءة سلسلة نصية <b>غير محددة</b> العدد</td></tr>
+</tbody></table></div>
+<h3>الوصل</h3>
+<ul>
+<li>القطب 2 يستقبل، والقطب 3 يرسل.</li>
+<li>جهازان متماثلان (DTE مع DTE): كبل Cross. جهازان مختلفان (DTE مع DCE): كبل Straight.</li>
+<li><bdi>Full duplex</bdi>: إرسال واستقبال بنفس الوقت.</li>
+<li>Handshaking: يمنع الإرسال عندما لا يكون المستقبل جاهزاً، ويتم بالعتاد أو بالبرمجيات.</li>
+</ul>
+<p class="muted">زميل نصح بالتركيز على «التجربتين» بهذه المحاضرة. ملفات التجارب ليست ضمن الملفات الداعمة التي بُنيت منها الصفحة، فراجعها من ملفات المعيدة.</p>
+</section>
+
+<section id="reg"><h2>المحاضرة 3: مسجلات COM <a class="full" href="../practical/3-com-registers.html">الشرح الكامل</a></h2>
+<div class="tw"><table><thead><tr><th>العنوان</th><th>DLAB</th><th>المسجل</th><th>وظيفته</th></tr></thead><tbody>
+<tr><td rowspan="3"><code>3F8</code></td><td>0</td><td><b>THR</b> (W)</td><td data-answer>الإرسال</td></tr>
+<tr><td>0</td><td><b>RBR</b> (R)</td><td data-answer>الاستقبال</td></tr>
+<tr><td>1</td><td><b>DLL</b></td><td data-answer>البايت الأدنى للسرعة</td></tr>
+<tr><td rowspan="2"><code>3F9</code></td><td>0</td><td><b>IER</b></td><td data-answer><b>تفعيل</b> المقاطعات</td></tr>
+<tr><td>1</td><td><b>DLH</b></td><td data-answer>البايت الأعلى للسرعة</td></tr>
+<tr><td><code>3FA</code></td><td>X</td><td><b>IIR</b> (R)</td><td data-answer><b>معرفة نوع</b> المقاطعة التي حدثت</td></tr>
+<tr><td><code>3FB</code></td><td>X</td><td><b>LCR</b></td><td data-answer>ضبط الإطار و DLAB</td></tr>
+<tr><td><code>3FD</code></td><td>X</td><td><b>LSR</b> (R)</td><td data-answer>حالة الخط</td></tr>
+</tbody></table></div>
+<h3>بتات IER <span class="seen">جاء بالامتحان</span></h3>
+<p>البت 0: مقاطعة الاستقبال. البت 1: مقاطعة الإرسال. البت 2: مقاطعة الخطأ.</p>
+<h3>نوع المقاطعة في IIR</h3>
+<p>البت 0 = 0 يعني توجد مقاطعة. ثم (بت 2، بت 1): <code>01</code> إرسال، <code>10</code> استقبال، <code>11</code> خطأ.</p>
+<h3>بتات LCR <span class="seen">جاء بالامتحان</span></h3>
+<div class="tw"><table><thead><tr><th>البت</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td>0 و 1</td><td data-answer>طول البيانات: <code>00</code> = 5، <code>01</code> = 6، <code>10</code> = 7، <code>11</code> = 8</td></tr>
+<tr><td>2</td><td data-answer>الـstop: القيمة 0 تعني 1، والقيمة 1 تعني 2 (أو <bdi>1.5</bdi> إذا كان طول البيانات 5)</td></tr>
+<tr><td>3</td><td data-answer>تفعيل الـparity</td></tr>
+<tr><td>5 و 4</td><td data-answer>نوعه: <bdi dir="ltr"><code>00</code> odd, <code>01</code> even, <code>10</code> mark, <code>11</code> space</bdi></td></tr>
+<tr><td>6</td><td data-answer>Break</td></tr>
+<tr><td>7</td><td data-answer><b>DLAB</b>: القيمة 1 للسرعة، والقيمة 0 للإرسال والاستقبال</td></tr>
+</tbody></table></div>
+<h3>LSR والـDivisor</h3>
+<ul>
+<li>البت 0 = 1: وصلت بيانات، اقرأ. البت 5 = 1: مسجل THR فارغ، أرسل.</li>
+<li>الـDivisor = 115200 ÷ السرعة. للسرعة 9600: الناتج 12 = <code>000C</code>، فيكون DLL = <code>0C</code> و DLH = <code>00</code>.</li>
+<li>القراءة والكتابة في الـDivisor تحتاجان <b>DLAB = 1</b>. <span class="seen">جاء بالامتحان</span></li>
+</ul>
+<h3>الكود كاملاً: <bdi>9600 8N1</bdi></h3>
+<pre class="code">outportb(0x3FB, 0x80);   <span class="cm">// DLAB = 1</span>
+outportb(0x3F8, 0x0C);   <span class="cm">// DLL</span>
+outportb(0x3F9, 0x00);   <span class="cm">// DLH</span>
+outportb(0x3FB, 0x03);   <span class="cm">// 8N1, DLAB = 0</span>
+while (true) {
+    LSR = inportb(0x3FD);
+    if ((LSR &amp; 0x20) == 0x20) outportb(0x3F8, data);   <span class="cm">// send</span>
+    if ((LSR &amp; 0x01) == 0x01) data = inportb(0x3F8);   <span class="cm">// receive</span>
+}</pre>
+</section>
+
+<section id="lpt"><h2>المحاضرة 4: منفذ LPT <a class="full" href="../practical/4-lpt.html">الشرح الكامل</a></h2>
+<p>سؤال الكود بعشر علامات يأتي من هنا.</p>
+<h3>المسجلات الثلاثة</h3>
+<div class="tw"><table><thead><tr><th>المسجل</th><th>العنوان</th><th>الأقطاب</th><th>المنفي</th></tr></thead><tbody>
+<tr><td><b>Data</b> خرج</td><td data-answer><code>0x378</code></td><td data-answer><bdi>D0 .. D7</bdi></td><td data-answer>لا يوجد</td></tr>
+<tr><td><b>Input</b> دخل</td><td data-answer><code>0x379</code></td><td data-answer><bdi>In3 .. In7</bdi></td><td data-answer><b>In7</b></td></tr>
+<tr><td><b>Output</b> خرج</td><td data-answer><code>0x37A</code></td><td data-answer><bdi>Out0 .. Out3</bdi></td><td data-answer><b>Out0, Out1, Out3</b></td></tr>
+</tbody></table></div>
+<h3>القناع لكل بت</h3>
+<div class="tw"><table class="masks"><thead><tr><th>البت</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody>
+<tr><td>اجعله 1: <code>|=</code></td><td><code>01</code></td><td><code>02</code></td><td><code>04</code></td><td><code>08</code></td><td><code>10</code></td><td><code>20</code></td><td><code>40</code></td><td><code>80</code></td></tr>
+<tr><td>اجعله 0: <code>&amp;=</code></td><td><code>FE</code></td><td><code>FD</code></td><td><code>FB</code></td><td><code>F7</code></td><td><code>EF</code></td><td><code>DF</code></td><td><code>BF</code></td><td><code>7F</code></td></tr>
+</tbody></table></div>
+<p>القناعان لنفس البت مجموعهما <code>FF</code>. لفحص بت نستعمل <code>&amp;</code> مع قناع السطر الأول.</p>
+<div class="two"><div><h3>التشغيل والإطفاء</h3><ul><li>قطب عادي (D أو Out2): التشغيل <code>|=</code> والإطفاء <code>&amp;=</code>.</li><li>قطب منفي (Out0, Out1, Out3): التشغيل <code>&amp;=</code> والإطفاء <code>|=</code>.</li></ul></div>
+<div><h3>شرط الحساس ON</h3><ul><li>In3 إلى In6: <code>(input &amp; m) == m</code></li><li>In7 المنفي: <code>(input &amp; 0x80) == 0x00</code></li></ul></div></div>
+<h3>تعليمات قد تأتي لوحدها</h3>
+<div class="tw"><table><tbody>
+<tr><td>اقرأ أقطاب الدخل</td><td data-answer><code>int input = Inp32(0x379);</code></td></tr>
+<tr><td>حوّل Data إلى دخل (<bdi>Out5 = 1</bdi>)</td><td data-answer><code>Out32(0x37A, Inp32(0x37A) | 0x20);</code></td></tr>
+<tr><td>أطفئ كل الليدات على Output</td><td data-answer><code>Out32(0x37A, 0x0B);</code></td></tr>
+<tr><td>شغّل كل الليدات على Output</td><td data-answer><code>Out32(0x37A, 0x04);</code></td></tr>
+</tbody></table></div>
+<h3>مخطط الأقطاب</h3>
+<p>الملف الداعم كتب عند هذه الرسمة أنها مطلوبة للامتحان. القطب 1 من جهة اليمين.</p>
+<div class="tw pad"><svg class="lpt" viewBox="0 0 800 190" role="img" aria-label="أقطاب LPT: الصف العلوي من 1 إلى 13 والسفلي من 14 إلى 25، من اليمين"><path d="M24 8h752a14 14 0 0 1 14 18l-32 142a18 18 0 0 1-18 14H60a18 18 0 0 1-18-14L10 26A14 14 0 0 1 24 8z" class="sh"/><circle cx="742" cy="62" r="15" class="o"/><text x="742" y="67" class="nm">1</text><text x="742" y="40" class="lb iv">Out0</text><path d="M725 24h34" class="ov"/><circle cx="685" cy="62" r="15" class="d"/><text x="685" y="67" class="nm">2</text><text x="685" y="40" class="lb ">D0</text><circle cx="628" cy="62" r="15" class="d"/><text x="628" y="67" class="nm">3</text><text x="628" y="40" class="lb ">D1</text><circle cx="571" cy="62" r="15" class="d"/><text x="571" y="67" class="nm">4</text><text x="571" y="40" class="lb ">D2</text><circle cx="514" cy="62" r="15" class="d"/><text x="514" y="67" class="nm">5</text><text x="514" y="40" class="lb ">D3</text><circle cx="457" cy="62" r="15" class="d"/><text x="457" y="67" class="nm">6</text><text x="457" y="40" class="lb ">D4</text><circle cx="400" cy="62" r="15" class="d"/><text x="400" y="67" class="nm">7</text><text x="400" y="40" class="lb ">D5</text><circle cx="343" cy="62" r="15" class="d"/><text x="343" y="67" class="nm">8</text><text x="343" y="40" class="lb ">D6</text><circle cx="286" cy="62" r="15" class="d"/><text x="286" y="67" class="nm">9</text><text x="286" y="40" class="lb ">D7</text><circle cx="229" cy="62" r="15" class="n"/><text x="229" y="67" class="nm">10</text><text x="229" y="40" class="lb ">In6</text><circle cx="172" cy="62" r="15" class="n"/><text x="172" y="67" class="nm">11</text><text x="172" y="40" class="lb iv">In7</text><path d="M155 24h34" class="ov"/><circle cx="115" cy="62" r="15" class="n"/><text x="115" y="67" class="nm">12</text><text x="115" y="40" class="lb ">In5</text><circle cx="58" cy="62" r="15" class="n"/><text x="58" y="67" class="nm">13</text><text x="58" y="40" class="lb ">In4</text><circle cx="713" cy="132" r="15" class="o"/><text x="713" y="137" class="nm">14</text><text x="713" y="165" class="lb iv">Out1</text><path d="M696 151h34" class="ov"/><circle cx="656" cy="132" r="15" class="n"/><text x="656" y="137" class="nm">15</text><text x="656" y="165" class="lb ">In3</text><circle cx="599" cy="132" r="15" class="o"/><text x="599" y="137" class="nm">16</text><text x="599" y="165" class="lb ">Out2</text><circle cx="542" cy="132" r="15" class="o"/><text x="542" y="137" class="nm">17</text><text x="542" y="165" class="lb iv">Out3</text><path d="M525 151h34" class="ov"/><circle cx="485" cy="132" r="15" class="g"/><text x="485" y="137" class="nm">18</text><text x="485" y="165" class="lb ">GND</text><circle cx="428" cy="132" r="15" class="g"/><text x="428" y="137" class="nm">19</text><text x="428" y="165" class="lb ">GND</text><circle cx="371" cy="132" r="15" class="g"/><text x="371" y="137" class="nm">20</text><text x="371" y="165" class="lb ">GND</text><circle cx="314" cy="132" r="15" class="g"/><text x="314" y="137" class="nm">21</text><text x="314" y="165" class="lb ">GND</text><circle cx="257" cy="132" r="15" class="g"/><text x="257" y="137" class="nm">22</text><text x="257" y="165" class="lb ">GND</text><circle cx="200" cy="132" r="15" class="g"/><text x="200" y="137" class="nm">23</text><text x="200" y="165" class="lb ">GND</text><circle cx="143" cy="132" r="15" class="g"/><text x="143" y="137" class="nm">24</text><text x="143" y="165" class="lb ">GND</text><circle cx="86" cy="132" r="15" class="g"/><text x="86" y="137" class="nm">25</text><text x="86" y="165" class="lb ">GND</text></svg></div><p class="lg"><span class="d">Data</span><span class="n">Input</span><span class="o">Output</span><span class="g">GND</span> الخط فوق الاسم يعني قطباً منفياً.</p>
+<p>25 قطباً: 8 معطيات، 5 دخل، 4 خرج، 8 أرضي.</p>
+</section>
+
+<section id="traps"><h2>أزواج يلعب عليها سؤال الصح والخطأ</h2>
+<div class="tw"><table><thead><tr><th>إذا قرأت</th><th>تأكد من</th></tr></thead><tbody>
+<tr><td>IER أو IIR</td><td data-answer>IER <b>يفعّل</b>، و IIR <b>يخبرك</b> بالنوع.</td></tr>
+<tr><td>Host Controller أو Root Hub</td><td data-answer>العناوين من مهام الـHost Controller.</td></tr>
+<tr><td>IN أو OUT</td><td data-answer>الاتجاه من جهة الـHost. IN يعني داخل إلى الـHost.</td></tr>
+<tr><td>CRC بطول 5 أو 16</td><td data-answer>Token له 5، و Data له 16.</td></tr>
+<tr><td>متزامن أو غير متزامن</td><td data-answer><bdi>RS-232</bdi> غير متزامن، لذلك يحتاج start و stop.</td></tr>
+<tr><td>Write أو WriteLine</td><td data-answer>كلمة Line تعني سلسلة غير محددة العدد.</td></tr>
+<tr><td>DLAB = 0 أو 1</td><td data-answer>1 للسرعة (Divisor)، و 0 للبيانات.</td></tr>
+<tr><td>أول خانتين من LCR</td><td data-answer>لطول البيانات. الـparity بالبتات 3 و 4 و 5.</td></tr>
+<tr><td>القطب 2 أو 3</td><td data-answer>2 استقبال، و 3 إرسال.</td></tr>
+<tr><td>Handshake مع Isochronous</td><td data-answer>هذا النمط وحده بلا Handshake.</td></tr>
+</tbody></table></div>
+<p><a class="btn pri" href="../exams/past-exams.html">افتح الدورات المحلولة وجرّب نفسك</a></p>
+</section>
+</main>
+<footer><p>صفحة غير رسمية، مبنية على الملفات الداعمة لفريق <a href="https://www.bluebitsteam.com">Blue Bits</a> وأوراق امتحان تداولها الطلاب. الحلول من عندنا وليست سلّم تصحيح رسمياً. وجدت خطأ؟ <a href="https://github.com/Abubakr-Alsheikh/computer-architecture-2/issues">أخبرنا على GitHub</a>.</p></footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+/* theme */
+const N={auto:'تلقائي',light:'فاتح',dark:'داكن'},mq=matchMedia('(prefers-color-scheme: dark)');
+const apply=p=>{if(!N[p])p='auto';root.dataset.pref=p;root.dataset.theme=p==='auto'?(mq.matches?'dark':'light'):p;$('#th').textContent=N[p];$('#th').setAttribute('aria-label','المظهر: '+N[p])};
+apply(root.dataset.pref);mq.addEventListener('change',()=>{if(root.dataset.pref==='auto')apply('auto')});
+$('#th').onclick=()=>{const o=Object.keys(N),n=o[(o.indexOf(root.dataset.pref)+1)%3];try{localStorage.setItem('study:theme',n)}catch(e){}apply(n)};
+/* recall */
+$('#rc').onclick=()=>{const on=document.body.classList.toggle('recall');$('#rc').setAttribute('aria-pressed',on);$$('[data-answer]').forEach(e=>{e.classList.remove('shown');on?e.tabIndex=0:e.removeAttribute('tabindex')})};
+const show=e=>{const a=e.target.closest&&e.target.closest('[data-answer]:not(.shown)');if(a&&document.body.classList.contains('recall')){e.preventDefault();a.classList.add('shown')}};
+document.addEventListener('click',show);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')show(e)});
+$('#pr').onclick=()=>print();
+let shut=[];addEventListener('beforeprint',()=>{shut=$$('details:not([open])');shut.forEach(d=>d.open=true)});addEventListener('afterprint',()=>shut.forEach(d=>d.open=false));
+/* true or false */
+$$('.tf').forEach(t=>t.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===t.dataset.a;t.classList.add(ok?'r':'w');
+  t.querySelectorAll('.btn').forEach(x=>{x.disabled=true;if(x.dataset.v===t.dataset.a)x.classList.add('good')});if(!ok)b.classList.add('bad');t.querySelector('.why').hidden=false;
+  const s=$('#score');if(s&&s.parentNode.contains(t)){const a=$$('#more .tf'),r=a.filter(x=>x.classList.contains('r')).length,w=a.filter(x=>x.classList.contains('w')).length;s.textContent=`${r} صحيحة من ${r+w}، وبقي ${a.length-r-w}`}}));
+/* LPT solver */
+const h2=v=>'0x'+(v&255).toString(16).toUpperCase().padStart(2,'0'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const solve=(i,o)=>{const isD=o[0]==='D',b=+o.slice(1),m=1<<b,inv=!isD&&b!==2,im=1<<i,v=isD?'Data':'Output';
+  return {isD,b,m,inv,im,v,i,nm:isD?'D'+b:'Out'+b,ad:isD?'0x378':'0x37A',init:isD?0:0x0B,iinv:i===7,cmp:i===7?0:im,
+    set:`${v} |= ${h2(m)};`,clr:`${v} &= ${h2(~m)};`,f(x,on){return (on!==inv)?x|m:x&~m&255}}};
+const lines=(s,a,b)=>[[`int ${s.v} = ${h2(s.init)};`,'خارج الـtimer ليحفظ القيمة'],['private void timer1_Tick(object sender, EventArgs e)','يتكرر دائماً'],['{'],['    int input = Inp32(0x379);','اقرأ أقطاب الدخل'],[`    if ((input & ${h2(s.im)}) == ${h2(s.cmp)})`,`هل ${a} بحالة ON؟`],[`        ${s.inv?s.clr:s.set}`,`شغّل ${b}`],['    else'],[`        ${s.inv?s.set:s.clr}`,`أطفئ ${b}`],[`    Out32(${s.ad}, ${s.v});`,'أرسل القيمة للمسجل'],['}']];
+const draw=(L,c={})=>L.map(([t,n],k)=>`<span class="ln ${c[k]||''}">${esc(t)}${n?`   <span class="cm">// <bdi>${n}</bdi></span>`:''}</span>`).join('');
+const why=(s,a,b)=>[
+  s.iinv?`<code>${h2(s.im)}</code> قناع البت 7. القطب i7 منفي: عندما ${a} بحالة ON نقرأ 0، لذلك نقارن مع <code>0x00</code>.`:`<code>${h2(s.im)}</code> قناع البت ${s.i}. القطب i${s.i} عادي: عندما ${a} بحالة ON نقرأ 1، لذلك نقارن مع القناع نفسه.`,
+  s.inv?`القطب ${s.nm} منفي، فيعمل عند 0. التشغيل: <code>${s.clr}</code> والإطفاء: <code>${s.set}</code>`:`القطب ${s.nm} عادي، فيعمل عند 1. التشغيل: <code>${s.set}</code> والإطفاء: <code>${s.clr}</code>`,
+  `القناع <code>${h2(s.m)}</code> و <code>${h2(~s.m)}</code> يغيّران البت ${s.b} فقط، ويبقى باقي المسجل كما هو.`,
+  s.isD?'المسجل Data عنوانه <code>0x378</code>.':'المسجل Output عنوانه <code>0x37A</code>. القيمة <code>0x0B</code> بالبداية تعني أن كل أقطاب الخرج مطفأة.'];
+$$('[data-code]').forEach(d=>{const [i,o,a,b]=d.dataset.code.split(','),s=solve(+i,o);d.innerHTML=`<pre class="code">${draw(lines(s,a,b))}</pre><ul>${why(s,a,b).map(x=>`<li>${x}</li>`).join('')}</ul>`});
+if($('#g')){
+  const gi=$('#gi'),go=$('#go');let on=false;
+  gi.innerHTML=[3,4,5,6,7].map(i=>`<option value="${i}">i${i}</option>`).join('');
+  go.innerHTML=[...Array(8)].map((_,i)=>`<option value="D${i}">D${i}</option>`).join('')+[0,1,2,3].map(i=>`<option value="O${i}">Out${i}</option>`).join('');
+  const bits=(v,b,f)=>[7,6,5,4,3,2,1,0].map(k=>`<i class="${k===b?'h':''}"><small>${f}${k}</small>${v>>k&1}</i>`).join('');
+  const run=()=>{const s=solve(+gi.value,go.value),inp=(on!==s.iinv)?s.im:0,out=s.f(s.init,on);
+    $('#gq').innerHTML=`حساس S1 موصول مع القطب <bdi>i${s.i}</bdi>، ومحرك M موصول مع القطب <bdi>${s.nm}</bdi>. اكتب برنامجاً يفحص الحساس بشكل مستمر، ويشغّل المحرك عندما يكون الحساس ON، وإلا يطفئه، دون التأثير على باقي الأقطاب.`;
+    $('#gc').innerHTML=draw(lines(s,'S1','M'),on?{4:'on',5:'on',6:'off',7:'off'}:{4:'on',5:'off',6:'on',7:'on'});
+    $('#gt').textContent=on?'الحساس ON، اضغط لإيقافه':'الحساس OFF، اضغط لتشغيله';$('#gt').setAttribute('aria-pressed',on);
+    $('#gp').innerHTML=on?'المحرك <b>يعمل</b>':'المحرك <b>متوقف</b>';
+    $('#gl1').innerHTML=`البت ${s.i} الذي يقرؤه البرنامج من Input`;$('#gl2').innerHTML=`المسجل ${s.v} بعد التنفيذ: <code>${h2(out)}</code>`;
+    $('#g1').innerHTML=bits(inp,s.i,'i').replace(/<i class=""><small>(i\d)<\/small>0<\/i>/g,'<i class=""><small>$1</small>x</i>');$('#g2').innerHTML=bits(out,s.b,s.isD?'D':'O');
+    $('#gw').innerHTML=why(s,'S1','M').map(x=>`<li>${x}</li>`).join('')};
+  const open=o=>{$('#gb').hidden=!o;$('#gs').hidden=o};
+  gi.onchange=go.onchange=()=>{open(true);run()};$('#gt').onclick=()=>{on=!on;run()};$('#gs').onclick=()=>open(true);
+  $('#gr').onclick=()=>{const p=gi.value+go.value;do{gi.selectedIndex=Math.random()*5|0;go.selectedIndex=Math.random()*12|0}while(gi.value+go.value===p);on=false;open(false);run()};
+  gi.value='5';go.value='O1';run();
+  /* symbols */
+  const P={N:['none','لا يوجد parity (none).'],E:['even','الـparity من النوع even: نضيف بتاً يجعل عدد الواحدات زوجياً.'],O:['odd','الـparity من النوع odd: نضيف بتاً يجعل عدد الواحدات فردياً.'],M:['mark','الـparity من النوع mark: البت دائماً 1.'],S:['space','الـparity من النوع space: البت دائماً 0.']},T={'1':'بت واحد','1.5':'بت ونصف','2':'بتين'};
+  const sym=()=>{const d=$('#sd').value,p=$('#sp').value,s=$('#ss').value,c=[['Start','0','s',1],['Data',d+' bits','d',4]];if(p!=='N')c.push(['Parity',P[p][0],'p',1.4]);c.push(['Stop',`1 (${s} bit${s==='1'?'':'s'})`,'t',1.6]);
+    $('#sb').textContent=d+p+s;$('#sf').innerHTML=`<div class="fr" dir="ltr">${c.map(x=>`<div class="c${x[2]}" style="flex-grow:${x[3]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+    const odd=s==='1.5'&&d!=='5'||s==='2'&&d==='5';
+    $('#st').innerHTML=`<li><b>${d}:</b> حجم البيانات ${d} بتات.</li><li><b>${p}:</b> ${P[p][1]}</li><li><b><bdi>${s}</bdi>:</b> مدة الـstop تساوي زمن إرسال ${T[s]}.</li><li>طول الإطار مع الـstart: <bdi>${1+ +d+(p==='N'?0:1)+ +s}</bdi> بت.</li>`+(odd?'<li>بمسجل LCR: المدة <bdi>1.5</bdi> تأتي مع بيانات طولها 5 فقط، والمدة 2 مع الأطوال الأكبر من 5.</li>':'')};
+  ['#sd','#sp','#ss'].forEach(x=>$(x).onchange=sym);sym();
+}
+document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>

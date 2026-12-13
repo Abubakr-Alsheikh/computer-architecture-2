@@ -70,6 +70,7 @@ h2{font-size:24px;font-weight:600;margin-bottom:8px}
 .track{height:6px;border-radius:3px;background:var(--surface-2);margin:6px 0 8px;overflow:hidden}
 .track i{display:block;height:100%;background:var(--accent)}
 .state a{position:relative;z-index:1;display:inline-block;padding:4px 0;line-height:1.6}
+.exam{margin-bottom:52px}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;margin-top:56px}
 .notes h2{font-size:20px}
 .notes ul{margin:0;padding-inline-start:20px}
@@ -86,6 +87,29 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-si
   <p>شرح تفاعلي للقسم العملي. جرّب الفكرة بيدك، ثم اختبر نفسك قبل الامتحان.</p>
 </header>
 <main>
+  <!-- exam:start -->
+  <section class="exam" aria-labelledby="ex">
+  <h2 id="ex">قبل الامتحان</h2>
+  <ul class="list">
+    <li class="lec">
+      <div class="pic"><svg viewBox="0 0 150 84" aria-hidden="true"><rect x="46" y="8" width="58" height="68" rx="4" class="o"/><rect x="55" y="18" width="40" height="7" rx="2" class="p"/><path d="M55 36h40M55 46h40M55 56h26" class="o"/></svg></div>
+      <div class="txt">
+        <h3><a href="summaries/exam-summary.html">ملخص قبل الامتحان</a></h3>
+        <p>أهم ما في المحاضرات الأربع، والمحذوف، والأزواج التي يلعب عليها سؤال الصح والخطأ.</p>
+      </div>
+      <div class="state"></div>
+    </li>
+    <li class="lec">
+      <div class="pic"><svg viewBox="0 0 150 84" aria-hidden="true"><rect x="40" y="8" width="70" height="68" rx="4" class="o"/><path d="M50 27l5 5 9-10M50 55l10 10M60 55l-10 10M73 28h27M73 60h27" class="o"/></svg></div>
+      <div class="txt">
+        <h3><a href="exams/past-exams.html">دورات سابقة محلولة</a></h3>
+        <p>ثلاثة نماذج مع الشرح، ومولّد لمسألة LPT، وقارئ رموز مثل <bdi>8E1</bdi>.</p>
+      </div>
+      <div class="state"></div>
+    </li>
+  </ul>
+  </section>
+  <!-- exam:end -->
   <section aria-labelledby="pr">
   <h2 id="pr">المحاضرات العملية</h2>
   <ol class="list">
@@ -127,7 +151,6 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-si
     </li>
   </ol>
   </section>
-  <!-- الملخصات: أضف هنا <section> جديدة بنفس شكل القائمة فوق، والملفات بمجلد summaries/ -->
   <div class="notes">
     <section><h2>كيف تدرس من الصفحات</h2>
       <ul><li>اقرأ القسم وجرّب المثال التفاعلي.</li><li>جاوب على «تحقق سريع» بنهاية القسم.</li><li>فعّل «تسميع» لإخفاء الأجوبة.</li><li>اختم بالاختبار الشامل وبطاقات الحفظ.</li></ul></section>

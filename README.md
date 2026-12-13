@@ -11,7 +11,9 @@
 | 3 | [مسجلات منفذ COM](https://abubakr-alsheikh.github.io/computer-architecture-2/practical/3-com-registers.html) |
 | 4 | [المنفذ التفرعي LPT](https://abubakr-alsheikh.github.io/computer-architecture-2/practical/4-lpt.html) |
 
-كل صفحة فيها شرح، وأمثلة تفاعلية، واختبار، وبطاقات حفظ، وقسم للأخطاء الموجودة بالملف الداعم. تقدمك يُحفظ في متصفحك فقط.
+قبل الامتحان: [الملخص](https://abubakr-alsheikh.github.io/computer-architecture-2/summaries/exam-summary.html) و[الدورات السابقة المحلولة](https://abubakr-alsheikh.github.io/computer-architecture-2/exams/past-exams.html).
+
+كل صفحة محاضرة فيها شرح، وأمثلة تفاعلية، واختبار، وبطاقات حفظ، وقسم للأخطاء الموجودة بالملف الداعم. تقدمك يُحفظ في متصفحك فقط.
 
 ## المصدر
 
@@ -25,6 +27,7 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
 
 - `index.html`: the list of pages.
 - `practical/`: one self-contained page per lecture.
-- `summaries/`: reserved for chapter summaries. To add one, create the file there and add a section to `index.html` at the marked comment.
+- `summaries/`: the exam summary.
+- `exams/`: solved past exams.
 
 GitHub Pages publishes every push to `main`.
