@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>عملي 1: المنافذ الخارجية و USB</title>
+<meta name="description" content="إصدارات USB وسرعاتها، الـ Host والـ Hub، أنماط النقل الأربعة، وحقول الحزم.">
+<meta property="og:title" content="عملي 1: المنافذ الخارجية و USB">
+<meta property="og:description" content="إصدارات USB وسرعاتها، الـ Host والـ Hub، أنماط النقل الأربعة، وحقول الحزم.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abubakr-alsheikh.github.io/computer-architecture-2/practical/1-usb.html">
+<meta property="og:locale" content="ar_AR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B6B60'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='13.3' cy='12' r='2'/%3E%3Ccircle cx='18.6' cy='12' r='2'/%3E%3Ccircle cx='24' cy='12' r='2'/%3E%3Ccircle cx='10.7' cy='20' r='2'/%3E%3Ccircle cx='16' cy='20' r='2'/%3E%3Ccircle cx='21.3' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+(function(){try{var q=new URLSearchParams(location.search).get('theme');var p=q||localStorage.getItem('study:theme')||'auto';
+var d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;
+document.documentElement.dataset.theme=d;document.documentElement.dataset.pref=p;}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================= TOKENS ================= */
+:root{
+  --bg:#EEF2F0; --surface:#FAFCFB; --surface-2:#E3E9E6; --line:#CBD4D0; --ctl:#7C8984;
+  --text:#14201B; --muted:#4F5E58;
+  --accent:#0B6B60; --accent-soft:#D6EEE9; --on-accent:#FFFFFF;
+  --tok:#1F4FB5; --tok-soft:#E1E9FB; --dat:#B3261E; --dat-soft:#FBE4E1; --hs:#6A3BB0; --hs-soft:#ECE3FA;
+  --ok:#1B6E45; --ok-soft:#DCF0E4; --bad:#B3261E; --bad-soft:#FBE4E1; --memo:#5E4700; --memo-soft:#FAEFC4;
+  --shadow:0 12px 36px rgb(10 24 18/.18); --grid:rgb(20 32 27/.05);
+  --r-ctl:6px; --r-card:10px; --ease:cubic-bezier(.2,.7,.2,1);
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --f-head:"Readex Pro","IBM Plex Sans Arabic","Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#111514; --surface:#181D1B; --surface-2:#212826; --line:#303936; --ctl:#6C7A75;
+  --text:#E3E9E6; --muted:#9BA9A3;
+  --accent:#5CC7B6; --accent-soft:#143029; --on-accent:#06201B;
+  --tok:#93B2FF; --tok-soft:#1B2643; --dat:#FF8F86; --dat-soft:#3B1D1A; --hs:#C6A6FF; --hs-soft:#2A2042;
+  --ok:#6FD6A0; --ok-soft:#14301F; --bad:#FF8F86; --bad-soft:#3B1D1A; --memo:#E8C95E; --memo-soft:#33290E;
+  --shadow:0 12px 36px rgb(0 0 0/.55); --grid:rgb(255 255 255/.035);
+}
+/* ================= BASE ================= */
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.9 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;}
+h1,h2,h3{font-family:var(--f-head);line-height:1.4;margin:0}
+h2{font-size:28px;font-weight:600}
+h3{font-size:19px;font-weight:600;margin:32px 0 10px}
+p{margin:8px 0}
+a{color:var(--accent)}
+.en{direction:ltr;unicode-bidi:isolate}
+.mono,code{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-size:.9em}
+.muted{color:var(--muted)} .small{font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent-soft)}
+
+/* ================= SHELL ================= */
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface-2);border-inline-start:1px solid var(--line);padding:22px 16px 40px}
+.side .brand{font-family:var(--f-head);font-size:19px;font-weight:600;line-height:1.45}
+.side .course{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.meter{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.meter svg{flex:none}
+.meter b{font-family:var(--f-mono);font-size:15px}
+.meter .muted{font-size:13px;line-height:1.5}
+.navgrp{font-size:13px;color:var(--muted);margin:16px 8px 4px;font-weight:600}
+.navlink{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;padding:5px 8px;border-radius:var(--r-ctl);font-size:15px;line-height:1.6}
+.navlink:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.navlink.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.navlink .st{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ctl);flex:none;position:relative}
+.navlink.visited .st{border-color:var(--accent)}
+.navlink.done .st{background:var(--accent);border-color:var(--accent)}
+.navlink.weak .st::after{content:"";position:absolute;inset-inline-end:-6px;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--dat)}
+.navlink .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);width:18px}
+
+.main{min-width:0}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .cur{font-family:var(--f-head);font-weight:500;font-size:15.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .prog{position:absolute;inset-inline:0;bottom:-1px;height:2px}
+.bar .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s var(--ease)}
+.menu-btn{display:none!important}
+.content{max-width:1000px;margin:0 auto;padding:12px 40px 120px}
+.scrim{display:none}
+
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,320px);z-index:40;transform:translateX(105%);transition:transform .24s var(--ease);box-shadow:var(--shadow)}
+  body.navopen .side{transform:none}
+  body.navopen .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:30}
+  .menu-btn{display:inline-flex!important}
+  .bar{padding:6px 12px}
+  .bar .lbl{display:none}
+  .content{padding:8px 16px 100px}
+  h2{font-size:23px}
+}
+
+/* ================= CONTROLS ================= */
+.btn{font:500 14.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer;transition:background .12s,transform .12s;white-space:nowrap;text-decoration:none}
+.btn:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface))}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--text) 12%,var(--accent))}
+.btn.quiet{border-color:transparent;background:transparent}
+.btn.quiet:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn:disabled{color:var(--muted);background:var(--surface-2);border-color:var(--line);cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.icon{padding:0;width:36px;justify-content:center}
+@media (pointer:coarse){.btn{height:44px}.btn.icon{width:44px}}
+kbd{font-family:var(--f-mono);font-size:12px;padding:1px 6px;border:1px solid var(--ctl);border-bottom-width:2px;border-radius:5px;background:var(--surface);color:var(--muted)}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.seg button{font:500 14px/1 var(--f-body);height:30px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--text);cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.seg button[aria-checked=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;user-select:none}
+.switch input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--surface-2);border:1px solid var(--ctl);position:relative;cursor:pointer;margin:0;transition:background .12s;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:inset-inline-start .16s var(--ease),background .16s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{inset-inline-start:18px;background:var(--on-accent)}
+.switch input:disabled{opacity:.5}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:0 10px;height:24px;border-radius:999px;font-size:13.5px;font-weight:500;background:var(--surface-2);color:var(--text);border:1px solid var(--line);white-space:nowrap}
+.chip.tok{background:var(--tok-soft);color:var(--tok);border-color:transparent}
+.chip.dat{background:var(--dat-soft);color:var(--dat);border-color:transparent}
+.chip.hs{background:var(--hs-soft);color:var(--hs);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+input[type=range]{accent-color:var(--accent);width:220px;max-width:100%}
+
+/* ================= SECTIONS ================= */
+section.sec{padding:52px 0 36px;border-top:1px solid var(--line)}
+section.sec:first-of-type{border-top:0;padding-top:28px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sh .no{font-family:var(--f-mono);font-size:15px;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 18px}
+.prose{max-width:72ch}
+.sf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px;padding-top:16px;border-top:1px dashed var(--line)}
+
+.co{border-inline-start:3px solid var(--line);padding:10px 16px;margin:16px 0;border-radius:var(--r-card);border-start-start-radius:0;border-end-start-radius:0;max-width:80ch}
+.co > .t{font-weight:600;display:block;margin-bottom:2px}
+.co.exam{background:var(--accent-soft);border-color:var(--accent)} .co.exam>.t{color:var(--accent)}
+.co.warn{background:var(--dat-soft);border-color:var(--dat)} .co.warn>.t{color:var(--dat)}
+.co.memo{background:var(--memo-soft);border-color:var(--memo)} .co.memo>.t{color:var(--memo)}
+.co.note>.t{color:var(--muted)}
+
+.lab{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:16px 18px;margin:18px 0}
+.lab-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.lab-h .ttl{font-family:var(--f-head);font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
+.lab-h .ttl svg{width:18px;height:18px;color:var(--accent)}
+.say{min-height:48px;padding:10px 14px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:15.5px;margin-top:12px}
+
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:14px 16px}
+.card h4{margin:0 0 6px;font-family:var(--f-head);font-weight:600;font-size:16.5px}
+.card ol,.card ul{margin:0;padding-inline-start:20px}
+.card li{margin:3px 0}
+
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+
+body.recall [data-answer]:not(.shown){position:relative;cursor:pointer;color:transparent!important;border-radius:5px;
+  background:repeating-linear-gradient(-45deg,var(--surface-2) 0 6px,color-mix(in srgb,var(--surface-2) 65%,var(--line)) 6px 12px)!important}
+body.recall [data-answer]:not(.shown) *{visibility:hidden}
+body.recall [data-answer]:not(.shown)::after{content:"اكشف";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:13px;font-weight:600;visibility:visible}
+
+/* ================= WIDGETS ================= */
+.rack{display:flex;flex-wrap:wrap;gap:12px;direction:ltr;justify-content:center;padding:18px;border-radius:var(--r-card);background:var(--surface-2)}
+.port{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 12px 8px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);cursor:pointer;color:var(--text);font:inherit;min-width:110px}
+.port:hover{border-color:var(--ctl)}
+.port[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.port .shape{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;background:var(--surface-2);border:2px solid var(--ctl)}
+.port .shape.dsub{clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);padding:8px 16px 10px;border-radius:4px}
+.port .shape .r{display:flex;gap:4px}
+.port .shape i{width:7px;height:7px;border-radius:50%;background:var(--text);display:block}
+.port .shape.usb{flex-direction:row;padding:10px 12px;border-radius:3px}
+.port .shape.usb i{width:8px;height:16px;border-radius:2px}
+.port .shape.rj{flex-direction:row;gap:3px;padding:12px 10px 18px;border-radius:3px}
+.port .shape.rj i{width:4px;height:12px;border-radius:1px;background:var(--memo)}
+.port .nm{font-weight:600;font-size:15px}
+.port .pc{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.pdetail{margin-top:14px}
+.pdetail h4{font-family:var(--f-head);margin:0 0 4px;font-size:18px}
+
+.race{display:grid;gap:6px;margin-top:10px}
+.rb{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;font-size:14px}
+.rb .tr{height:20px;background:var(--surface-2);border-radius:4px;overflow:hidden;direction:ltr}
+.rb .fl{height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .8s var(--ease)}
+.rb .v{font-family:var(--f-mono);font-size:13px;direction:ltr;text-align:right}
+@media (max-width:600px){.rb{grid-template-columns:80px 1fr 90px}}
+
+.dg{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:640px;height:auto;direction:ltr;font-family:var(--f-body)}
+.dg .box{fill:var(--surface);stroke:var(--ctl);stroke-width:1.4}
+.dg .hostbox{fill:var(--accent);stroke:var(--accent)}
+.dg .tx{fill:var(--text);font-size:12.5px}
+.dg .tx.hosttx{fill:var(--on-accent);font-weight:600}
+.dg .ln{stroke:var(--ctl);stroke-width:1.6;fill:none;transition:stroke .2s,stroke-width .2s}
+.dg .ln.hot{stroke:var(--accent);stroke-width:3.4}
+.dg .spd{font-size:11px;font-weight:600;font-family:var(--f-mono)}
+.dg .spd.High{fill:var(--tok)} .dg .spd.Full{fill:var(--hs)} .dg .spd.Low{fill:var(--dat)}
+.dg .node{cursor:pointer;outline:none}
+.dg .node:hover .box,.dg .node.hot .box,.dg .node:hover .hub,.dg .node.hot .hub{stroke:var(--accent);stroke-width:2.6}
+.dg .node:focus-visible .box,.dg .node:focus-visible .hub,.dg .node:focus-visible .hostbox{stroke:var(--accent);stroke-width:3.5}
+.dg .hub{fill:var(--accent-soft);stroke:var(--accent)}
+.dg .fnbox{stroke:var(--hs)}
+
+.stations{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.stn{border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px;font-size:13.5px;line-height:1.5;background:var(--surface);color:var(--muted);position:relative;transition:background .2s,border-color .2s}
+.stn b{display:block;color:var(--text);font-size:14px}
+.stn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.stn.past{color:var(--text)}
+.stn.past::before{content:"✓";position:absolute;inset-inline-end:8px;top:6px;color:var(--accent);font-weight:700}
+@media (max-width:700px){.stations{grid-template-columns:repeat(2,1fr)}}
+.addr{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;direction:ltr;margin:8px 0}
+.addr i{aspect-ratio:1;border-radius:2px;background:var(--surface-2);border:1px solid var(--line);display:block}
+.addr i.zero{border-color:var(--memo)}
+.addr i.busy{background:var(--memo);border-color:var(--memo)}
+.addr i.used{background:var(--accent);border-color:var(--accent)}
+@media (max-width:700px){.addr{grid-template-columns:repeat(16,1fr)}}
+.devs{display:flex;flex-wrap:wrap;gap:8px}
+.dev{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:2px 4px;padding-inline-start:12px;font-size:14px;background:var(--surface)}
+.dev .btn{height:26px;padding:0 10px;border-radius:999px;font-size:13px}
+
+.conn{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.plug{display:flex;direction:ltr;gap:10px;background:var(--surface-2);padding:20px;border-radius:8px;border:3px solid var(--ctl)}
+.pin{width:46px;height:78px;border-radius:5px;cursor:pointer;display:grid;place-items:end center;font:700 15px var(--f-mono);padding-bottom:6px;border:2px solid transparent;transition:transform .12s}
+.pin:hover,.pin[aria-pressed=true]{transform:translateY(-5px);border-color:var(--text)}
+.pin.p1{background:#D32F2F;color:#fff}.pin.p2{background:#ECEFF1;color:#222}.pin.p3{background:#2E9E5B;color:#fff}.pin.p4{background:#1D1D1D;color:#fff}
+[data-theme=dark] .pin.p4{border-color:#555}
+.wave svg{width:100%;height:auto;display:block;direction:ltr}
+.wave .dp{stroke:var(--tok);stroke-width:2.4;fill:none}
+.wave .dm{stroke:var(--dat);stroke-width:2.4;fill:none}
+.wave .gl{stroke:var(--line);stroke-dasharray:3 4}
+.wave .lb{font:600 12px var(--f-mono);fill:var(--muted)}
+.wave .bt{font:600 15px var(--f-mono);fill:var(--text)}
+
+.stage{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;direction:ltr;margin:6px 0 4px}
+.stage .tip{height:64px;border-radius:var(--r-ctl);display:grid;place-items:center;font:600 14px var(--f-mono);background:var(--text);color:var(--bg)}
+.wire{position:relative;height:64px;overflow:hidden}
+.wire::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,var(--ctl) 0 10px,transparent 10px 16px)}
+.pk{position:absolute;top:50%;left:0;transform:translate(0,-50%);padding:6px 12px;border-radius:6px;font:600 13.5px var(--f-mono);white-space:nowrap;opacity:0;border:1.5px solid currentColor}
+.pk.tok{color:var(--tok);background:var(--tok-soft)} .pk.dat{color:var(--dat);background:var(--dat-soft)} .pk.hs{color:var(--hs);background:var(--hs-soft)}
+.pk.err{color:var(--dat);background:var(--dat-soft);border-style:dashed;text-decoration:line-through}
+.pk.none{color:var(--muted);background:var(--surface-2);border-style:dotted}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.scrub{display:flex;gap:5px;direction:ltr;margin-top:10px;flex-wrap:wrap}
+.scrub button{width:22px;height:22px;border-radius:50%;border:2px solid var(--ctl);background:var(--surface);cursor:pointer;padding:0}
+.scrub button.tok{border-color:var(--tok)} .scrub button.dat,.scrub button.err{border-color:var(--dat)} .scrub button.hs{border-color:var(--hs)}
+.scrub button.seen.tok{background:var(--tok)} .scrub button.seen.dat,.scrub button.seen.err{background:var(--dat)} .scrub button.seen.hs{background:var(--hs)} .scrub button.seen.none{background:var(--ctl)}
+.scrub button.now{box-shadow:0 0 0 3px var(--accent-soft);transform:scale(1.15)}
+.transcript{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.transcript li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.transcript .stg{color:var(--muted);font-size:13px}
+.arrowrow{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;direction:ltr;gap:6px;font:500 12.5px var(--f-mono)}
+.arrowrow .a{position:relative;height:24px;display:grid;place-items:center}
+.arrowrow .a::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor}
+.arrowrow .a span{position:relative;background:var(--surface);padding:0 6px}
+.arrowrow .a.hd::after{content:"";position:absolute;right:-2px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:8px solid currentColor}
+.arrowrow .a.dh::after{content:"";position:absolute;left:-2px;top:50%;margin-top:-5px;border:5px solid transparent;border-right:8px solid currentColor}
+.arrowrow .a.tok{color:var(--tok)} .arrowrow .a.dat,.arrowrow .a.err{color:var(--dat)} .arrowrow .a.hs{color:var(--hs)} .arrowrow .a.none{color:var(--muted)}
+.arrowrow .a.none::before{background:transparent;border-top:2px dotted currentColor;height:0}
+.arrowrow .who{color:var(--muted);text-align:center;font-size:11.5px}
+.predict{margin-top:12px;padding:12px 14px;border:1px dashed var(--accent);border-radius:var(--r-ctl)}
+.predict .row{margin:6px 0}
+
+.hier details{border-inline-start:2px solid var(--line);margin:6px 0;padding-inline-start:14px}
+.hier summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hier summary::-webkit-details-marker{display:none}
+.hier summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--ctl);border-radius:4px;font-family:var(--f-mono);font-size:13px;flex:none}
+.hier details[open]>summary::before{content:"−"}
+.fields{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:6px 0}
+
+.pkt{display:flex;direction:ltr;border:1.5px solid var(--text);border-radius:8px;overflow:hidden;margin:10px 0}
+.pkt button{all:unset;box-sizing:border-box;padding:9px 4px;text-align:center;border-right:1.5px solid var(--text);cursor:pointer;min-width:54px;color:var(--text)}
+.pkt button:last-child{border-right:0}
+.pkt button:hover,.pkt button[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--accent)}
+.pkt button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.pkt b{display:block;font-size:13.5px}
+.pkt small{font:500 12px var(--f-mono);color:var(--muted)}
+.f-SYNC,.f-EOP{background:var(--surface-2)} .f-PID{background:var(--dat-soft)} .f-ADDR,.f-FRAME{background:var(--tok-soft)} .f-ENDP{background:var(--memo-soft)} .f-CRC{background:var(--hs-soft)} .f-DATA{background:var(--accent-soft)}
+.bits{display:inline-flex;gap:3px;direction:ltr;font:600 15px var(--f-mono);flex-wrap:wrap}
+.bits .b{width:28px;height:32px;display:grid;place-items:center;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);padding:0}
+button.b{cursor:pointer;font:inherit}
+.bits .b.c{background:var(--dat-soft);color:var(--dat);border-color:transparent}
+.bits .b.p{background:var(--tok-soft);color:var(--tok);border-color:transparent}
+.bits .b.e{background:var(--memo-soft);color:var(--memo);border-color:transparent}
+.bits .sep{width:8px}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:3px 12px;border-radius:999px;margin:0}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.no{background:var(--bad-soft);color:var(--bad)}
+
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.cnt div{border:1px solid var(--line);border-radius:var(--r-ctl);padding:10px;text-align:center;background:var(--surface)}
+.cnt .bits{justify-content:center;margin:4px 0}
+@media (max-width:600px){.cnt{grid-template-columns:repeat(2,1fr)}}
+
+.qq{font-family:var(--f-head);font-weight:500;font-size:18px;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:15.5px;text-align:start;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer;line-height:1.6}
+.opt:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,var(--surface))}
+.opt .k{font:600 12px var(--f-mono);border:1px solid var(--ctl);border-radius:4px;padding:0 5px;color:var(--muted);margin-top:3px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt.ok::after{content:"✓";margin-inline-start:auto;color:var(--ok);font-weight:700}
+.opt.no::after{content:"✗";margin-inline-start:auto;color:var(--bad);font-weight:700}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 14px;border-radius:var(--r-ctl);display:none}
+.fb.ok{display:block;background:var(--ok-soft)} .fb.no{display:block;background:var(--bad-soft)}
+.fb b.h{display:block}
+.fb.ok b.h{color:var(--ok)} .fb.no b.h{color:var(--bad)}
+.qmeta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-weight:600;color:var(--text)}
+.mc{margin-top:22px;border:1px dashed var(--ctl);border-radius:var(--r-card);padding:14px 16px}
+.mc .mch{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.mc .mch b{font-family:var(--f-head)}
+.mcq+.mcq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mcq .qq{font-size:16.5px}
+.mcr{margin-top:10px}
+
+.why details{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);margin:8px 0;padding:0 16px}
+.why summary{cursor:pointer;padding:12px 0;font-weight:500;list-style:none;display:flex;gap:10px}
+.why summary::-webkit-details-marker{display:none}
+.why summary::before{content:"؟";font-family:var(--f-head);color:var(--accent);font-weight:700}
+.why details[open] summary{color:var(--accent)}
+.why .ans{padding:0 0 14px}
+
+.deck{max-width:640px;margin-inline:auto}
+.fc{display:block;cursor:pointer;perspective:1000px;border:0;background:none;padding:0;width:100%;font:inherit;color:inherit}
+.fc .in{display:grid;transition:transform .45s var(--ease);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc.noanim .in{transition:none}
+.fc .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:grid;place-items:center;padding:24px;text-align:center;border:1px solid var(--line);min-height:220px}
+.fc .front{background:var(--surface-2);font-family:var(--f-head);font-size:24px;font-weight:600;color:var(--accent)}
+.fc .back{background:var(--text);color:var(--bg);transform:rotateY(180deg);font-size:17px;line-height:1.9}
+.boxes{display:flex;gap:8px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
+.boxes span{font-size:13.5px;padding:2px 10px;border-radius:999px;background:var(--surface-2)}
+
+.fix{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);margin:10px 0;overflow:hidden}
+.fix h4{margin:0;padding:10px 16px;font-family:var(--f-head);font-weight:600;font-size:16px;background:var(--dat-soft)}
+.fix .bd{padding:8px 16px 12px}
+.fix .bd p{margin:4px 0}
+.fix .lb2{font-weight:600}
+
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px;background:rgb(0 0 0/.4)}
+.ov.open{display:flex}
+.panel{width:min(640px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel input{width:100%;font:inherit;font-size:17px;padding:14px 18px;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text);outline:none}
+.res{max-height:52vh;overflow:auto;padding:6px}
+.res button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;border-radius:var(--r-ctl);cursor:pointer}
+.res button small{display:block;color:var(--muted);font-size:13px}
+.res button.on,.res button:hover{background:var(--accent-soft)}
+.panel .pb{padding:16px 20px}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;font-size:15px;align-items:center}
+.keys>span:nth-child(odd){display:inline-flex;gap:4px;align-items:center;direction:ltr;justify-content:flex-end}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:70;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
+.toast.show{opacity:1;pointer-events:auto}
+.toast .btn{height:30px;background:var(--bg);color:var(--text);border-color:var(--bg)}
+.flash{animation:flash 1.4s var(--ease)}
+@keyframes flash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+
+.hero h1{font-size:40px;font-weight:700;margin:6px 0 4px;max-width:20ch}
+@media (max-width:600px){.hero h1{font-size:30px}}
+.map{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.map a{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;background:var(--surface)}
+.map a:hover{border-color:var(--accent)}
+.map a b{display:block;font-family:var(--f-head);font-weight:600}
+.map a span{font-size:14px;color:var(--muted)}
+.howto{counter-reset:h;list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;max-width:72ch}
+.howto li{counter-increment:h;display:flex;gap:12px}
+.howto li::before{content:counter(h);font:600 14px var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none;margin-top:3px}
+
+body.focus .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,320px);z-index:40;transform:translateX(105%);transition:transform .24s var(--ease);box-shadow:var(--shadow)}
+body.focus.navopen .side{transform:none}
+body.focus.navopen .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:30}
+body.focus .menu-btn{display:inline-flex!important}
+body.focus .shell{grid-template-columns:1fr}
+body.focus section.sec:not(.cur){display:none}
+body.focus section.sec{border-top:0}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+
+@media print{
+  :root,[data-theme=dark]{--bg:#fff;--surface:#fff;--surface-2:#f1f1f1;--line:#ccc;--text:#000;--muted:#444;--accent:#0B6B60;--accent-soft:#eef7f5;--memo:#5E4700;--memo-soft:#fff6d6;--dat:#B3261E;--dat-soft:#fdeeee;--tok:#1F4FB5;--tok-soft:#eef2fc;--hs:#6A3BB0;--hs-soft:#f3eefc;--grid:transparent}
+  body{background:#fff;font-size:12.5px;line-height:1.6}
+  .side,.bar,.lab,.sf,.mc,.no-print,#quiz,#cards,#map,.toast,.ov{display:none!important}
+  .shell{display:block} .content{max-width:none;padding:0}
+  section.sec{padding:14px 0;display:block!important}
+  .tw,.co,.card,.fix{break-inside:avoid}
+  h2{font-size:18px} h3{font-size:14px;margin:10px 0 4px}
+  body.recall [data-answer]{color:inherit!important;background:none!important}
+  body.recall [data-answer] *{visibility:visible!important}
+  body.recall [data-answer]::after{display:none!important}
+}
+
+/* ================= SITE LINKS ================= */
+.side .home{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-bottom:8px;font-size:14.5px;font-weight:600;text-decoration:none}
+.side .home:hover,.lecnav a:hover{text-decoration:underline}
+.side .home svg{width:16px;height:16px}
+.lecnav{margin:22px 8px 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.6}
+.lecnav a{text-decoration:none}.lecnav small{display:block;color:var(--muted);font-size:13px}
+@media print{.side .home,.lecnav{display:none}}
+</style>
+</head>
+<body data-lecture="coa2-p1">
+<div class="shell">
+<aside class="side" id="side" aria-label="أقسام المحاضرة">
+  <a class="home" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>كل المحاضرات</a>
+  <div class="brand">عملي 1: المنافذ الخارجية و USB</div>
+  <div class="course">بنية وتنظيم الحاسب 2</div>
+  <div class="meter">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ring" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg>
+    <div><b id="mDone">0/0</b> <span class="muted">قسم متقن</span><div class="muted" id="mQuiz">دقة الاختبار: لا يوجد بعد</div></div>
+  </div>
+  <nav id="nav"></nav>
+  <nav class="lecnav" aria-label="المحاضرات"><a href="2-com-rs232.html"><small>المحاضرة التالية</small>المنفذ التسلسلي COM و RS-232</a></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="main">
+<div class="bar" role="toolbar" aria-label="أدوات الدراسة">
+  <button class="btn icon quiet menu-btn" id="bMenu" aria-label="القائمة"></button>
+  <div class="cur" id="curTitle">خريطة المحاضرة</div>
+  <button class="btn quiet" id="bSearch" title="بحث (Ctrl+K)"><span data-i="search"></span><span class="lbl">بحث</span><kbd class="lbl">Ctrl K</kbd></button>
+  <button class="btn quiet" id="bRecall" aria-pressed="false" title="إخفاء الأجوبة (H)"><span data-i="eye"></span><span class="lbl">تسميع</span></button>
+  <button class="btn quiet" id="bFocus" aria-pressed="false" title="وضع التركيز (F)"><span data-i="focus"></span><span class="lbl">تركيز</span></button>
+  <button class="btn quiet icon" id="bTheme" title="المظهر (T)"></button>
+  <button class="btn quiet icon" id="bPrint" title="ورقة المراجعة للطباعة" aria-label="ورقة المراجعة للطباعة"><span data-i="print"></span></button>
+  <button class="btn quiet icon" id="bHelp" title="الاختصارات (?)" aria-label="الاختصارات"><span data-i="key"></span></button>
+  <div class="prog"><i id="progbar"></i></div>
+</div>
+
+<div class="content">
+
+<section class="sec" id="map" data-title="خريطة المحاضرة" data-group="ابدأ هنا" data-nomaster>
+  <div class="hero">
+    <div class="muted">بنية وتنظيم الحاسب 2، عملي 1</div>
+    <h1>كيف يتكلم الحاسب مع أجهزته</h1>
+    <p class="lead">تبدأ المحاضرة بمنافذ الحاسب الخارجية، ثم تفتح أهمها: USB. ستعرف مكوناته، كيف يأخذ الجهاز عنوانه، أنماط النقل الأربعة، وشكل الحزمة بت ببت.</p>
+  </div>
+  <div class="map" id="mapGrid"></div>
+  <h3>طريقة الدراسة</h3>
+  <ol class="howto">
+    <li>اقرأ القسم، والعب بالتجربة الموجودة فيه حتى تفهم الفكرة بيدك.</li>
+    <li>بآخر كل قسم سؤالان سريعان. إذا جاوبتهما صح، ينعلّم القسم «متقن» لحاله.</li>
+    <li>شغّل «تسميع» من الشريط العلوي: تنخفي الأجوبة بكل الصفحة، وتكشف كل جواب بعد ما تقوله.</li>
+    <li>حل الاختبار الشامل. الأقسام الضعيفة تنعلّم بنقطة حمراء بالقائمة، ارجع لها.</li>
+    <li>قبل الامتحان: بطاقات الحفظ، ثم اطبع «ورقة المراجعة» من زر الطابعة.</li>
+  </ol>
+</section>
+
+<section class="sec" id="ports" data-title="المنافذ الخارجية" data-group="الأساسيات">
+  <div class="sh"><span class="no">01</span><h2>أهمية المنافذ الخارجية للحاسب</h2></div>
+  <p class="lead">خمسة منافذ. لكل منفذ احفظ ثلاثة أشياء: تسلسلي أو تفرعي، عدد الأقطاب، والاستخدام.</p>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="hand"></span>اللوحة الخلفية للحاسب</span><span class="muted small">اضغط أي منفذ. النقاط هي الأقطاب الحقيقية.</span></div>
+    <div class="rack" id="rack"></div>
+    <div class="pdetail" id="pdetail" aria-live="polite"></div>
+  </div>
+  <div class="co memo"><span class="t">حيلة حفظ الأقطاب</span>رتّبها من الأصغر: USB بـ 4، ثم COM بـ 9، ثم VGA بـ 15، ثم LPT بـ 25. الـUSB أصغر وصلة، ومنفذ الطابعة أكبرها.</div>
+  <div class="co exam"><span class="t">سؤال امتحان متوقع</span>لماذا يُستخدم LPT للتحكم بالدارات الإلكترونية؟ <span data-answer>لأنه منفذ تفرعي فيه أكثر من بت خرج وأكثر من بت دخل، فيتحكم بأكثر من مهمة.</span><br>لماذا يُستخدم COM لبرمجة الـswitch والحواسب الصناعية؟ <span data-answer>لأن بروتوكوله RS-232C وثوقيته عالية.</span></div>
+</section>
+
+<section class="sec" id="compare" data-title="جدول المقارنة" data-group="الأساسيات">
+  <div class="sh"><span class="no">02</span><h2>مقارنة بين المنافذ الخارجية</h2></div>
+  <p class="lead">الملف يطلب حفظ هذا الجدول كاملاً: أي منفذ أسرع، أقطاب كل منفذ، عدد الأجهزة، ومثال عن الأجهزة.</p>
+  <div class="row"><button class="btn" id="cmpRecall"><span data-i="eye"></span>سمّع الجدول</button><span class="muted small">يخفي الأجوبة. قل الجواب بصوتك ثم اضغط الخلية.</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>المعيار</th><th>معدل النقل</th><th>الوسط</th><th>أجهزة لكل منفذ</th><th>الاستخدام النموذجي</th></tr></thead>
+    <tbody>
+    <tr><td><b class="en">Parallel (IEEE-1284)</b><br><span class="muted">LPT</span></td><td data-answer><span class="mono">8 Mbps</span></td><td data-answer>كبل 25 ناقل</td><td data-answer>1، أو 8 مع <span class="en">daisy-chain</span></td><td data-answer>طابعات، ماسحات، أقراص</td></tr>
+    <tr><td><b class="en">Serial (RS-232C)</b><br><span class="muted">COM</span></td><td data-answer><span class="mono">20 kbps</span><br><span class="muted small">115k مع بعض العتاد</span></td><td data-answer>سلك مجدول <span class="en">Twisted-pair</span>، كبل 9 أقطاب</td><td data-answer>1</td><td data-answer>مودم، ماوس، موبايل</td></tr>
+    <tr><td><b class="en">USB 2.0</b><br><b class="en">USB 3.0</b></td><td data-answer><span class="mono">480 Mbps</span><br><span class="mono">4.8 Gbps</span></td><td data-answer>كبل خاص بأربعة أسلاك (4 pins)</td><td data-answer>127</td><td data-answer>ماوس، كيبورد، قرص، صوت، طابعة</td></tr>
+    </tbody></table></div>
+  <div class="co note"><span class="t">ملاحظة</span><span class="en">RS-232C</span> هو البروتوكول الذي تعمل عليه منافذ الـCOM.</div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="chart"></span>سباق المنافذ</span><span class="spacer"></span><div class="seg" id="raceSeg"></div></div>
+    <div class="race" id="race"></div>
+    <p class="muted small" id="raceNote"></p>
+  </div>
+  <div class="co exam"><span class="t">صيغة جواب «قارن من حيث السرعة وعدد الأجهزة»</span>ارسم الجدول، واكتب تحته: <span data-answer>الأسرع USB (الإصدار 3.0 بسرعة 4.8 Gbps)، بعده LPT بسرعة 8 Mbps، والأبطأ COM بسرعة 20 kbps. وبعدد الأجهزة: USB حتى 127 جهاز، LPT جهاز واحد (8 مع daisy-chain)، COM جهاز واحد.</span></div>
+</section>
+
+<section class="sec" id="features" data-title="ميزات USB" data-group="الأساسيات">
+  <div class="sh"><span class="no">03</span><h2>ميزات USB</h2></div>
+  <p class="lead">ثلاث قوائم، بكل قائمة أربعة بنود. USB اختصار <span class="en">Universal Serial Bus</span>: ناقل تسلسلي عالمي، موجود على جميع المنصات، وما توقف تطوره عند حد.</p>
+  <div class="cards">
+    <div class="card"><h4>أهم ميزاته</h4><ol data-answer>
+      <li><b>قابل للتوسيع</b>: أي منفذ آخر يصل معه جهاز واحد، و USB يصل معه 127 جهاز.</li>
+      <li><b>أداؤه عالٍ</b>.</li><li><b>طريقة توصيل قياسية</b>.</li><li><b>منفذ عام</b>: تصل فيه أجهزة مختلفة.</li></ol></div>
+    <div class="card"><h4><span class="en">USB Basics</span></h4><ol data-answer>
+      <li><b>سهل الاستخدام</b>.</li><li><b>سريع</b>: أسرع منفذ.</li>
+      <li><b>موثوق</b>: يملك خوارزمية CRC لاكتشاف الأخطاء ويعيد الإرسال، وما يشتغل عشوائياً.</li><li><b>غير مكلف مادياً</b>.</li></ol></div>
+    <div class="card"><h4><span class="en">Ease of Use</span></h4><ol data-answer>
+      <li><b>واجهة وحيدة</b> لعدة أجهزة.</li><li><b>التكوين التلقائي</b>.</li><li><b>سهولة التوصيل</b>.</li>
+      <li><b>لا حاجة لتغذية خارجية</b> للأجهزة الصغيرة: الـUSB يغذيها بـ 5V.</li></ol></div>
+  </div>
+  <div class="co note"><span class="t">مثال من الملف</span>الماوس ولوحة المفاتيح وشحن الموبايل تتغذى من الـUSB. الطابعة جهاز كبير فتحتاج تغذية خارجية.</div>
+  <div class="co memo"><span class="t">حيلة حفظ</span>Basics: «سهل، سريع، موثوق، رخيص»، أربع صفات لأي منتج ممتاز.<br>Ease of Use: تخيّل أنك وصلت ماوس. منفذ واحد، اشتغل لحاله، دخل بسهولة، وما احتاج شاحن.</div>
+</section>
+
+<section class="sec" id="versions" data-title="إصدارات USB والسرعة" data-group="الأساسيات">
+  <div class="sh"><span class="no">04</span><h2>إصدارات USB والسرعات</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>الإصدار</th><th>اسم السرعة</th><th>السرعة</th><th>ماذا تحفظ عنه</th></tr></thead><tbody>
+    <tr><td class="en">USB 1.0</td><td class="en">Low / Full Speed</td><td data-answer><span class="mono">1.5 Mbps / 12 Mbps</span></td><td>أول إصدار، وفيه بعض المشاكل.</td></tr>
+    <tr><td class="en">USB 1.1</td><td>نفس السرعات</td><td data-answer><span class="mono">1.5 / 12 Mbps</span></td><td>نسخة محسّنة: حسّن التوافق والأداء وأصلح مشاكل 1.0.</td></tr>
+    <tr><td class="en">USB 2.0</td><td class="en">High Speed</td><td data-answer><span class="mono">480 Mbps</span></td><td>سريع، وينقل بيانات وطاقة.</td></tr>
+    <tr><td class="en">USB 3.0</td><td class="en">Superspeed</td><td data-answer><span class="mono">4.8 Gbps</span></td><td>رقم المقرر 4.8، والرقم الرسمي 5 Gbps.</td></tr>
+    <tr><td class="en">USB 3.1</td><td class="en">Superspeed</td><td data-answer><span class="mono">10 Gbps</span></td><td>ضعف 3.0 تقريباً.</td></tr>
+  </tbody></table></div>
+  <div class="co memo"><span class="t">حيلة حفظ السرعات</span>1.5 ثم 12 ثم 480 ثم 4.8 ثم 10. لاحظ أن 480 و 4.8 نفس الأرقام: 480 ميغا للإصدار 2، و 4.8 جيغا للإصدار 3، يعني عشرة أضعاف.</div>
+  <div class="co note"><span class="t">ملاحظات الملف</span>السرعة تُقاس دائماً بالـbit وليس بالـbyte.<br>جهازان مختلفان بالسرعة يعملان على سرعة الأبطأ.<br>الماوس يحتاج مرونة بالكبل وما يحتاج سرعة، فيكفيه Low Speed.<br>عند سرعة Full أو أعلى يكون الكبل مجدولاً (twisted).</div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="plug"></span>وصّل منفذاً بطرفية</span></div>
+    <div class="row"><span class="muted" style="min-width:96px">سرعة المنفذ</span><div class="seg" id="spA"></div></div>
+    <div class="row"><span class="muted" style="min-width:96px">سرعة الطرفية</span><div class="seg" id="spB"></div></div>
+    <div class="say" id="spRes" aria-live="polite"></div>
+  </div>
+  <div class="co exam"><span class="t">سؤال الملف: علّل</span>منفذ USB بسرعة high وصلناه بطرفية سرعتها low، وبعد مدة صارت سرعة المنفذ low.<br><span data-answer><b>الجواب:</b> لأن الجهاز لا يدعم السرعة العالية، فيخفّض المنفذ سرعته بما يناسب الطرفية.</span></div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="tree"></span>مخطط USB Speed</span><span class="muted small">اضغط أي جهاز: يضيء مساره للـHost وتظهر سرعته الفعلية.</span></div>
+    <div class="dg" id="speedTree"></div>
+    <div class="say" id="speedSay" aria-live="polite">المهم بهذا المخطط التزامن بين الأجهزة فقط: كل وصلة تعمل بسرعة الطرف الأبطأ.</div>
+  </div>
+</section>
+
+<section class="sec" id="components" data-title="مكونات USB" data-group="USB من الداخل">
+  <div class="sh"><span class="no">05</span><h2>مكونات USB</h2></div>
+  <p class="lead">تخيّل USB شجرة: جذرها الـHost، فروعها الـHubs، وأوراقها الأجهزة.</p>
+  <div class="cards">
+    <div class="card"><h4><span class="en">1. Host Controller</span></h4><span data-answer>ينظّم عمل الـUSB، وعن طريقه يتخاطب الـUSB مع الأجهزة.</span></div>
+    <div class="card"><h4><span class="en">2. Root Hub</span></h4><span data-answer>الـHub الأساسي الملاصق للـHost، جذر الشجرة.</span></div>
+    <div class="card"><h4><span class="en">3. Functions</span></h4><span data-answer>الطرفيات: أي جهاز يتصل، مثل ماوس أو طابعة أو قرص.</span></div>
+  </div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="tree"></span>شجرة USB</span><span class="muted small">اضغط أي عقدة.</span></div>
+    <div class="dg" id="compTree"></div>
+    <div class="say" id="compSay" aria-live="polite">الأسهم بالاتجاهين: البيانات تمشي من الـHost للجهاز ومن الجهاز للـHost، وتمر عبر الـHubs.</div>
+  </div>
+</section>
+
+<section class="sec" id="hostctl" data-title="الـHost Controller والعنونة" data-group="USB من الداخل">
+  <div class="sh"><span class="no">06</span><h2>شريحة الـHost Controller والعنونة</h2></div>
+  <p class="lead">شريحة موجودة ضمن اللابتوب، مسؤولة عن ست مهام.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="c">#</th><th>المهمة</th><th>شرح مختصر</th></tr></thead><tbody>
+    <tr><td class="c mono">1</td><td data-answer><b>إعطاء وتنظيم عناوين الأجهزة</b></td><td>حتى يقدر يتخاطب معها. التفصيل بالتجربة تحت.</td></tr>
+    <tr><td class="c mono">2</td><td data-answer><b>نظام المصادقة</b></td><td>يتحقق من وصول كل Packet، وإذا صار خطأ يعيد إرسالها بفضل خوارزمية CRC.</td></tr>
+    <tr><td class="c mono">3</td><td data-answer><b>مراقبة الحالة والنشاط</b></td><td>ويقوم بعملية <span class="en">Error Checking</span>.</td></tr>
+    <tr><td class="c mono">4</td><td data-answer><b>تبادل البيانات مع الطرفيات</b></td><td></td></tr>
+    <tr><td class="c mono">5</td><td data-answer><b>تنسيق البيانات</b></td><td>ينسّق البيانات للإرسال إلى الـbus، ويترجمها إلى format يفهمه نظام التشغيل.</td></tr>
+    <tr><td class="c mono">6</td><td data-answer><b>اكتشاف توصيل وإزالة الأجهزة</b></td><td>واكتشاف نوع الطرفية الموصولة.</td></tr>
+  </tbody></table></div>
+  <div class="co memo"><span class="t">حيلة حفظ المهام الست</span>موظف استقبال بفندق: يعطي رقم غرفة (عنوان)، يتأكد من الهوية (مصادقة)، يراقب النزلاء (مراقبة)، يستلم ويسلّم (تبادل)، يترجم للنزيل (تنسيق)، ويسجّل الداخل والخارج (اكتشاف).</div>
+  <div class="co note"><span class="t">ملاحظات الملف</span>الجهاز الذي يوصل لأول مرة عنوانه <b>صفر</b>، وهو عنوان محجوز له.<br>أول رسالة تطلع دائماً من الـHost.</div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="plug"></span>وصّل وافصل أجهزة</span><span class="spacer"></span><div class="seg" id="enDev"></div><button class="btn pri" id="enPlug"><span data-i="plug"></span>وصّل</button></div>
+    <div class="stations" id="stations"></div>
+    <div class="say" id="enSay" aria-live="polite">اختر جهازاً واضغط «وصّل». تابع المحطات الست، وشوف العنوان يتغير بشريط العناوين.</div>
+    <div class="row small muted" style="margin-top:14px"><span>شريط العناوين: 128 خانة من 0 إلى 127.</span><span class="chip" style="border-color:var(--memo)">0 محجوز</span><span class="chip acc">مستخدم</span></div>
+    <div class="addr" id="addr" aria-hidden="true"></div>
+    <div class="devs" id="enList"></div>
+  </div>
+</section>
+
+<section class="sec" id="hub" data-title="الـHub ووصلة USB" data-group="USB من الداخل">
+  <div class="sh"><span class="no">07</span><h2>الـHub ووصلة USB</h2></div>
+  <div class="cards">
+    <div class="card"><h4>تعريف الـHub</h4><span data-answer><b>مكرّر</b> له <b>دخل وحيد</b>، وخرجه قد يكون <b>4 مخارج</b>.</span></div>
+    <div class="card"><h4>وظيفته</h4><span data-answer>تمرير البيانات بين الـhost والـdevice <b>بالاتجاهين</b>، و<b>إدارة الطاقة</b> (power).</span></div>
+    <div class="card"><h4>بالمخطط</h4>Host PC يتصل بـ 4-Port Hub، وتحته 4 طرفيات. والجهاز المركّب <span class="en">(Compound Device)</span> طرفية ومعها Hub بمنفذ واحد.</div>
+  </div>
+  <h3>وصلة USB: أربعة أقطاب</h3>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="hand"></span>الوصلة من الأمام</span><span class="muted small">الترقيم 4 3 2 1 من اليسار، مثل صورة الملف.</span></div>
+    <div class="conn">
+      <div class="plug"><button class="pin p4" data-p="4" aria-pressed="false">4</button><button class="pin p3" data-p="3" aria-pressed="false">3</button><button class="pin p2" data-p="2" aria-pressed="false">2</button><button class="pin p1" data-p="1" aria-pressed="false">1</button></div>
+      <div class="say" id="pinSay" style="flex:1;min-width:240px;margin:0" aria-live="polite">اضغط قطباً.</div>
+    </div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th class="c">Pin</th><th>الاسم</th><th>لون السلك</th><th>الوصف</th></tr></thead><tbody>
+    <tr><td class="c mono">1</td><td data-answer class="en">VCC</td><td data-answer>أحمر</td><td data-answer>تغذية <span class="mono">+5 VDC</span></td></tr>
+    <tr><td class="c mono">2</td><td data-answer class="en">D−</td><td data-answer>أبيض</td><td data-answer>Data −</td></tr>
+    <tr><td class="c mono">3</td><td data-answer class="en">D+</td><td data-answer>أخضر</td><td data-answer>Data +</td></tr>
+    <tr><td class="c mono">4</td><td data-answer class="en">GND</td><td data-answer>أسود</td><td data-answer>أرضي Ground</td></tr>
+  </tbody></table></div>
+  <div class="co note"><span class="t">القطبان 2 و 3</span>ينقلان البيانات <b>بشكل تفاضلي</b>، وكلاهما يعمل للإرسال والاستقبال، وما في وظيفة محددة لأحدهما.</div>
+  <div class="lab wave">
+    <div class="lab-h"><span class="ttl"><span data-i="wave"></span>شو يعني «تفاضلي»؟</span><span class="spacer"></span><button class="btn" id="waveNew">بتات جديدة</button><label class="switch"><input type="checkbox" id="waveNoise">أضف تشويش</label></div>
+    <div id="waveSvg"></div>
+    <p class="muted small">D+ و D− يحملان نفس الإشارة بعكس بعض، والمستقبل يقرأ الفرق بينهما. التشويش يضرب السلكين بنفس المقدار، فيبقى الفرق سليماً. توضيح مبسّط: USB الحقيقي يرمّز البتات بطريقة NRZI، وهذا خارج المقرر.</p>
+  </div>
+  <div class="co memo"><span class="t">حيلة حفظ</span>الأطراف للطاقة، والوسط للبيانات. «أحمر يعطي، أسود يرجّع»: 1 أحمر +5V، و 4 أسود أرضي. بالوسط «أبيض سالب، أخضر موجب»: 2 هو D−، و 3 هو D+.</div>
+</section>
+
+<section class="sec" id="modes" data-title="أنماط النقل الأربعة" data-group="البروتوكول">
+  <div class="sh"><span class="no">08</span><h2>أنماط نقل البيانات الأربعة</h2></div>
+  <div class="co exam"><span class="t">لماذا نستخدم أنماط نقل مختلفة؟</span><span data-answer>بسبب اختلاف طبيعة الطرفية الموصولة.</span></div>
+  <div class="cards">
+    <div class="card"><h4><span class="en">Control</span>: نمط التحكم</h4><ul data-answer>
+      <li>يتيح للـHost <b>قراءة معلومات الجهاز</b> وتحديد عنوانه والإعدادات الأخرى.</li>
+      <li>يرسل طلبات خاصة بالمورد لإرسال واستقبال البيانات لأي سبب.</li>
+      <li><b>جميع أجهزة USB تدعمه</b>.</li>
+      <li><b>أول نمط يعمل عند وصل أي طرفية</b>، وبعده يختار الجهاز نمطاً من الباقي.</li>
+      <li>له ثلاثة أقسام: <b>Setup و Data و Status</b>.</li></ul></div>
+    <div class="card"><h4><span class="en">Bulk</span></h4><ul data-answer>
+      <li>للحالات التي <b>تهمنا فيها السرعة</b> والبيانات <b>كبيرة</b>، لكن <b>التأخير ما فيه مشكلة</b>.</li>
+      <li>أمثلة: ملف إلى طابعة، بيانات من ماسح، ملفات على قرص.</li></ul></div>
+    <div class="card"><h4><span class="en">Interrupt</span>: المقاطعة</h4><ul data-answer>
+      <li><b>كمية قليلة</b> من البيانات <b>بأوقات متفرقة</b>، و<b>يجب أن تصل بوقتها</b>.</li>
+      <li>للأجهزة التي تطلب انتباه الـHost دورياً: <b>لوحة المفاتيح وحركة الماوس</b>.</li>
+      <li>تحرك الماوس وتكتب حرفاً بنفس اللحظة: تحدث مقاطعة، والتعامل <b>حسب الأولوية</b>.</li></ul></div>
+    <div class="card"><h4><span class="en">Isochronous</span>: متساوي الأزمنة</h4><ul data-answer>
+      <li>للبيانات التي <b>يجب أن تصل بالزمن الحقيقي</b>: لايف مباراة، صوت، فيديو.</li>
+      <li><b>أسرع الأنماط</b>، <b>يضمن وقت التسليم</b>، و<b>بلا تصحيح أخطاء</b>.</li>
+      <li><b>النوع الوحيد بلا إعادة إرسال تلقائي</b>، فالأخطاء العرضية مقبولة.</li>
+      <li><b>بلا ACK</b>: token ثم Data، وما ينتظر رد.</li></ul></div>
+  </div>
+  <div class="co note"><span class="t">علّل: لماذا لا يوجد تصحيح أخطاء في Isochronous؟</span><span data-answer>لأن USB تعتمد على خوارزمية اكتشاف الأخطاء وتصحيحها، وهذا يتطلب وقتاً، والنقل المتزامن يحتاج سرعة. تأخير صورة بالفيديو يوقف الفيديو، وهذا غير مسموح.</span></div>
+  <div class="co memo"><span class="t">حيلة حفظ</span>Control أولاً دائماً، وبعده حسب الجهاز. Bulk «كتلة كبيرة»: ملفات، سريع ويقبل التأخير. Interrupt «يقاطعك»: ماوس وكيبورد، قليل ومتفرق وبوقته. Iso «بنفس الوقت»: بث مباشر، زمن حقيقي بلا ACK.</div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="route"></span>اختر النمط بثلاثة أسئلة</span><span class="spacer"></span><button class="btn quiet" id="wzReset">من جديد</button></div>
+    <div id="wizard" aria-live="polite"></div>
+  </div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="game"></span>أي نمط يناسب هذا الجهاز؟</span><span class="spacer"></span><span class="muted small" id="mgScore"></span></div>
+    <div id="modeGame"></div>
+  </div>
+</section>
+
+<section class="sec" id="seqs" data-title="الأنماط خطوة بخطوة" data-group="البروتوكول">
+  <div class="sh"><span class="no">09</span><h2>الأنماط خطوة بخطوة على الناقل</h2></div>
+  <p class="lead">كل حزمة تمشي على السلك بين الـHost والجهاز. شغّل، أوقف، ارجع خطوة، أو فعّل «توقّع قبل ما تشوف» لتختبر نفسك.</p>
+  <div class="co warn"><span class="t">انتبه لخطأ رسم بالملف</span>مخططات الملف ترسم سهم IN token من الجهاز للـHost. الـHost يرسل كل الـtokens، والملف نفسه يقول إن أول رسالة تطلع دائماً من الـHost. IN token معناه أن الـHost يطلب من الجهاز أن يرسل. المشغّل هنا مرسوم بالشكل الصحيح.</div>
+  <div class="lab" id="player">
+    <div class="lab-h"><div class="seg" id="seqKind"></div></div>
+    <div class="row">
+      <label class="switch"><input type="checkbox" id="seqPredict">توقّع قبل ما تشوف</label>
+      <label class="switch" id="seqErrWrap"><input type="checkbox" id="seqErr">أفسد حزمة بيانات</label>
+      <span class="spacer"></span>
+      <span class="chip tok">Token</span><span class="chip dat">Data</span><span class="chip hs">Handshake</span>
+    </div>
+    <div class="stage"><div class="tip">HOST</div><div class="wire" id="wire"><div class="pk" id="pk"></div></div><div class="tip">DEVICE</div></div>
+    <div class="say" id="seqSay" aria-live="polite"></div>
+    <div class="predict" id="predict" hidden></div>
+    <div class="ctrls">
+      <button class="btn icon" id="sRestart" title="من البداية" aria-label="من البداية"></button>
+      <button class="btn icon" id="sPrev" title="خطوة للخلف" aria-label="خطوة للخلف"></button>
+      <button class="btn pri" id="sPlay" title="تشغيل وإيقاف (مسافة)"></button>
+      <button class="btn icon" id="sNext" title="خطوة للأمام" aria-label="خطوة للأمام"></button>
+      <span class="spacer"></span>
+      <span class="muted small">السرعة</span><div class="seg" id="sSpeed"></div>
+      <span class="mono muted" id="sCount"></span>
+    </div>
+    <div class="scrub" id="scrub" aria-label="الخطوات"></div>
+    <ol class="transcript" id="transcript"></ol>
+  </div>
+  <h3>الأقسام الثلاثة لنمط Control</h3>
+  <div class="tw"><table>
+    <thead><tr><th>القسم</th><th>ماذا يحدث</th><th>عدد الـTransactions</th></tr></thead><tbody>
+    <tr><td class="en"><b>Setup</b></td><td data-answer>قبل إرسال الـData يرسل الـHost token يخبر الجهاز بنوع البيانات (مثل Get_device_descr)، وينتظر ACK للتأكد من الوصول.</td><td data-answer>واحدة</td></tr>
+    <tr><td class="en"><b>Data</b></td><td data-answer>مثل Setup، والفرق: البيانات الكبيرة تُرسل على دفعات، والصغيرة دفعة واحدة (وصف الطرفية).</td><td data-answer>صفر أو أكثر، IN أو OUT</td></tr>
+    <tr><td class="en"><b>Status</b></td><td data-answer>رد من الـHost بأنه تعرّف على بيانات الطرفية. بالمثال: OUT token ثم DATA ثم ACK من الجهاز.</td><td data-answer>واحدة، <b>عكس اتجاه Data</b>، أو IN إذا ما في مرحلة Data</td></tr>
+  </tbody></table></div>
+  <div class="co note"><span class="t">معنى IN و OUT</span><b>IN</b>: الجهاز يرسل للـHost، يعني قراءة. <b>OUT</b>: الـHost يرسل للجهاز، يعني كتابة. الاتجاه دائماً من وجهة نظر الـHost.</div>
+  <h3>جدول Types of Transfers</h3>
+  <div class="tw"><table>
+    <thead><tr><th>نوع النقل</th><th>المرحلة</th><th>الـTransactions</th><th>الحزم</th></tr></thead><tbody>
+    <tr><td rowspan="3"><b>Control</b></td><td>Setup</td><td class="en" style="text-align:start">One transaction</td><td data-answer>Token، Data، Handshake</td></tr>
+    <tr><td>Data</td><td class="en" style="text-align:start">Zero or more (IN or OUT)</td><td data-answer>Token، Data، Handshake</td></tr>
+    <tr><td>Status</td><td class="en" style="text-align:start">One (opposite direction of Data, or IN if no Data stage)</td><td data-answer>Token، Data، Handshake</td></tr>
+    <tr><td><b>Bulk</b></td><td>—</td><td class="en" style="text-align:start">One or more (IN or OUT)</td><td data-answer>Token، Data، Handshake</td></tr>
+    <tr><td><b>Interrupt</b></td><td>—</td><td class="en" style="text-align:start">One or more (IN or OUT)</td><td data-answer>Token، Data، Handshake</td></tr>
+    <tr><td><b>Isochronous</b></td><td>—</td><td class="en" style="text-align:start">One or more (IN or OUT)</td><td data-answer><b>Token و Data فقط</b>، بلا Handshake</td></tr>
+  </tbody></table></div>
+  <p class="muted small">عنوان الجدول بالملف: كل حزمة low-speed نازلة (downstream) يسبقها حزمة PRE.</p>
+</section>
+
+<section class="sec" id="endp" data-title="الـEndpoints" data-group="البروتوكول">
+  <div class="sh"><span class="no">10</span><h2>الـEndpoints ومثال الأجهزة الثلاثة</h2></div>
+  <p class="prose">الـ<b>End Point (ENDP)</b> مخزن (بفر) يخزن عدة بايتات ككتلة، قد يكون ذاكرة أو شريحة بوحدة التحكم. نستلم منه البيانات المخزنة، أو ينتظر حتى تُرسل. كل جهاز يوصل بالـUSB يخزن الأوامر ضمن Buffers، وهي الـENDP.</p>
+  <div class="co note"><span class="t">الـHost</span>عنده بفرات تعمل نفس العمل، لكنه <b>لا يملك end point</b>. يعمل كبداية ونهاية للاتصال بنقاط الجهاز.</div>
+  <div class="co note"><span class="t">Ep0 و Ep1..3</span><span data-answer>Ep0 لرسائل التحكم واستقبال المعلومات (الـControl). Ep1 و Ep2 و Ep3 لنقل البيانات.</span></div>
+  <p class="prose">بمثال الملف: الـControl Transfer يعطي كل جهاز عنواناً أولاً، ثم يستعمل كل جهاز نمطه.</p>
+  <div class="tw"><table>
+    <thead><tr><th>الجهاز</th><th class="c">العنوان</th><th>Ep0</th><th>Ep1</th><th>Ep2</th><th>Ep3</th><th>لماذا هذا النمط</th></tr></thead><tbody>
+    <tr><td><b>Disk On Key</b></td><td class="c mono">3</td><td>Control</td><td data-answer>Bulk IN</td><td data-answer>Bulk OUT</td><td>—</td><td data-answer>Bulk لأنه يقبل التأخير</td></tr>
+    <tr><td><b>Mouse</b></td><td class="c mono">4</td><td>Control</td><td>—</td><td>—</td><td data-answer>Interrupt IN</td><td data-answer>Interrupt: بيانات قليلة متفرقة بوقتها</td></tr>
+    <tr><td><b>IP Phone</b></td><td class="c mono">5</td><td>Control</td><td data-answer>Iso IN</td><td data-answer>Iso OUT</td><td>—</td><td data-answer>Isochronous: صوت بالزمن الحقيقي</td></tr>
+  </tbody></table></div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="target"></span>الـHost يحدد هدفه بثلاثة أشياء</span><span class="muted small mono">[Addr][Endpoint][Direction]</span></div>
+    <div class="row"><span class="muted" style="min-width:70px">الجهاز</span><div class="seg" id="epDev"></div></div>
+    <div class="row"><span class="muted" style="min-width:70px">الـEndpoint</span><div class="seg" id="epNum"></div><span class="muted">الاتجاه</span><div class="seg" id="epDir"></div></div>
+    <div class="say" id="epSay" aria-live="polite"></div>
+  </div>
+  <div class="co exam"><span class="t">لاحظ</span>كل جهاز عنده Ep0 للـControl. الماوس عنده Interrupt <b>IN فقط</b> لأنه يرسل حركته للـHost وما يستقبل بيانات. القرص والهاتف عندهما IN و OUT لأنهما يقرآن ويكتبان.</div>
+</section>
+
+<section class="sec" id="trans" data-title="Transfer و Transaction و Packet" data-group="البروتوكول">
+  <div class="sh"><span class="no">11</span><h2>من Transfer إلى Packet</h2></div>
+  <p class="lead">مثل كتاب: الكتاب (Transfer) فيه فصول (Transactions)، وبكل فصل ثلاث صفحات (Packets). افتح المستويات واحداً واحداً.</p>
+  <div class="lab hier">
+    <details open><summary>Transfer: عملية نقل كاملة</summary>
+      <p class="muted small">كل Transfer يتقسم إلى Transaction واحدة أو أكثر.</p>
+      <details><summary>Transaction 1</summary>
+        <p class="muted small">كل Transaction فيها Token، ثم Data و/أو Handshake.</p>
+        <details><summary><span class="chip tok">Token Packet</span> يبدأ ويحدد الهدف</summary><div class="fields"><span class="chip">PID</span><span class="chip">ADDRESS</span><span class="chip">ENDPOINT</span><span class="chip">CRC</span></div></details>
+        <details><summary><span class="chip dat">Data Packet</span> يحمل البيانات</summary><div class="fields"><span class="chip">PID</span><span class="chip">DATA</span><span class="chip">CRC</span></div></details>
+        <details><summary><span class="chip hs">Handshake Packet</span> يرد بالحالة</summary><div class="fields"><span class="chip">PID</span></div></details>
+      </details>
+      <details><summary>Transaction 2</summary><p class="muted small">نفس البنية: Token، Data، Handshake.</p></details>
+      <details><summary>Transaction …</summary><p class="muted small">وهكذا حتى ينتهي الـTransfer.</p></details>
+    </details>
+    <p class="muted small">كل Packet فيها PID، وقد تحمل معلومات إضافية و CRC (بتات فحص الخطأ).</p>
+  </div>
+  <div class="co note"><span class="t">من الملف</span>حتى تُرسل البيانات صحيحة: نضع <b>token ببداية</b> الـTransaction للتنظيم والتحكم، و<b>handshake بنهايتها</b> ليضمن التوصيل الصحيح وتصحيح الأخطاء.</div>
+  <div class="tw"><table>
+    <thead><tr><th>الحزمة</th><th>حقولها</th></tr></thead><tbody>
+    <tr><td><span class="chip tok">Token</span></td><td data-answer><span class="en">PID, ADDRESS, ENDPOINT, CRC</span></td></tr>
+    <tr><td><span class="chip dat">Data</span></td><td data-answer><span class="en">PID, DATA, CRC</span></td></tr>
+    <tr><td><span class="chip hs">Handshake</span></td><td data-answer><span class="en">PID</span></td></tr>
+  </tbody></table></div>
+  <div class="co memo"><span class="t">حيلة</span>«توكن يسأل، داتا تحمل، هاندشيك يرد». الـtoken يحدد لمين وشو، الـdata تحمل الحمولة، الـhandshake يقول وصل أو لا.</div>
+</section>
+
+<section class="sec" id="packets" data-title="حقول الحزم وأحجامها" data-group="البروتوكول">
+  <div class="sh"><span class="no">12</span><h2>حقول الحزم وأحجامها</h2></div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="bits"></span>شكل الحزمة</span><span class="spacer"></span><div class="seg" id="pkType"></div><div class="seg" id="pkSpeed"></div></div>
+    <div class="pkt" id="pkBar"></div>
+    <div class="say" id="pkSay" aria-live="polite">اضغط أي حقل.</div>
+  </div>
+  <h3>جدول الأحجام كاملاً</h3>
+  <div class="tw"><table>
+    <thead><tr><th>الحزمة</th><th>SYNC</th><th>PID</th><th>الحقل الأوسط</th><th>CRC</th><th>EOP</th></tr></thead><tbody>
+    <tr><td><b>Token</b></td><td data-answer>8 (low/full)، 32 (high)</td><td data-answer>8</td><td data-answer>ADDR 7، ENDP 4</td><td data-answer>5</td><td>n/a</td></tr>
+    <tr><td><b>SOF</b></td><td data-answer>8 أو 32</td><td data-answer>8</td><td data-answer>FRAME NUMBER 11</td><td data-answer>5</td><td>n/a</td></tr>
+    <tr><td><b>Data</b></td><td data-answer>8 أو 32</td><td data-answer>8</td><td data-answer>DATA: حتى 8 bytes (low)، 1023 (full)، 1024 (high)</td><td data-answer><b>16</b></td><td>n/a</td></tr>
+    <tr><td><b>Handshake</b></td><td data-answer>8 أو 32</td><td data-answer>8</td><td>—</td><td>—</td><td>n/a</td></tr>
+  </tbody></table></div>
+  <div class="co memo"><span class="t">حيلة حفظ Token</span>8، 8، 7، 4، 5: SYNC ثم PID ثم ADDR ثم ENDP ثم CRC. قلها «ثمانية ثمانية، سبعة عناوين، أربع نقاط، خمسة فحص».<br>CRC الحزم الصغيرة (Token و SOF) 5 بت، والـData بـ 16 بت. لهذا يقول الملف: كلما كبرت البيانات كبر الـCRC.</div>
+  <div class="tw"><table>
+    <thead><tr><th>الحقل</th><th>الحجم</th><th>الوظيفة</th></tr></thead><tbody>
+    <tr><td class="en"><b>SYNC</b></td><td class="mono">8 / 32</td><td data-answer>مزامنة بين المرسل والمستقبل.</td></tr>
+    <tr><td class="en"><b>PID</b></td><td class="mono">8</td><td data-answer>Packet ID: يحدد نوع الحزمة. 4 بت ونفيها.</td></tr>
+    <tr><td class="en"><b>ADDR</b></td><td class="mono">7</td><td data-answer>عنوان الجهاز الهدف. 7 بت تعطي 128 قيمة، نستعمل 127 ونترك 0 محجوزاً للجهاز الذي لم يأخذ عنوانه بعد.</td></tr>
+    <tr><td class="en"><b>ENDP</b></td><td class="mono">4</td><td data-answer>رقم الـEndpoint (البفر) داخل الجهاز.</td></tr>
+    <tr><td class="en"><b>CRC</b></td><td class="mono">5 / 16</td><td data-answer>اكتشاف الخطأ: تحوّل البيانات لكثير حدود وتقسمها عليه. إذا باقي القسمة ليس صفراً، فالبيانات ما وصلت سليمة.</td></tr>
+    <tr><td class="en"><b>EOP</b></td><td class="mono">n/a</td><td data-answer>End Of Packet: لمعرفة انتهاء الـPacket.</td></tr>
+  </tbody></table></div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="bits"></span>ابنِ Token packet بيدك</span></div>
+    <div class="row"><label class="muted" for="bAddr" style="min-width:110px">العنوان ADDR</label><input type="range" id="bAddr" min="0" max="127" value="5"><b class="mono" id="bAddrV"></b></div>
+    <div class="row"><label class="muted" for="bEndp" style="min-width:110px">الـEndpoint</label><input type="range" id="bEndp" min="0" max="15" value="1"><b class="mono" id="bEndpV"></b></div>
+    <div class="row"><span class="muted mono" style="min-width:110px">ADDR (7)</span><span class="bits" id="bAddrBits"></span></div>
+    <div class="row"><span class="muted mono" style="min-width:110px">ENDP (4)</span><span class="bits" id="bEndpBits"></span></div>
+    <div class="say" id="bSay" aria-live="polite"></div>
+  </div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="bits"></span>PID: أربع بتات ونفيها</span><span class="spacer"></span><div class="seg" id="pidSel"></div></div>
+    <p class="muted small" style="margin-top:0">النصف الأحمر نفي النصف الأزرق. اضغط أي بت لتقلبه، كأنه تلف بالطريق، وشوف شو يقرر المستقبل.</p>
+    <div class="row"><span class="bits" id="pidBits"></span><span id="pidVerdict" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<section class="sec" id="types" data-title="أنواع Token و Handshake" data-group="البروتوكول">
+  <div class="sh"><span class="no">13</span><h2>أنواع Token و Handshake</h2></div>
+  <div class="cards">
+    <div class="card"><h4>أنواع الـToken</h4>
+      <div class="tw" style="margin:4px 0 0"><table><tbody>
+      <tr><td class="en"><b>OUT</b></td><td data-answer>الـHost يرسل للجهاز.</td></tr>
+      <tr><td class="en"><b>IN</b></td><td data-answer>الجهاز يرسل للـHost.</td></tr>
+      <tr><td class="en"><b>SOF</b></td><td data-answer>بداية الإطار ورقمه (Start-Of-Frame). للتزامن فقط، ما فيه data.</td></tr>
+      <tr><td class="en"><b>SETUP</b></td><td data-answer>حزمة إعداد. الملف: لحجز عنوان الجهاز الذي يوصل لأول مرة.</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>أنواع الـHandshake</h4>
+      <div class="tw" style="margin:4px 0 0"><table><tbody>
+      <tr><td class="en"><b>ACK</b></td><td data-answer>مصادقة: البيانات وصلت بشكل صحيح.</td></tr>
+      <tr><td class="en"><b>NAK</b></td><td data-answer>المستقبل ما قدر يستقبل، أو المرسل ما قدر يرسل، أو ما بقي بيانات للإرسال.</td></tr>
+      <tr><td class="en"><b>STALL</b></td><td data-answer>طلب أمر لا تدعمه الطرفية. مثال: وصلت ماوس وطلبت «اطبع».</td></tr>
+      <tr><td class="en"><b>NYET</b></td><td data-answer>استلم البيانات سليمة لكنه ليس جاهزاً بعد لحزمة أخرى (Not YET).</td></tr>
+      </tbody></table></div></div>
+  </div>
+  <h3>جدول Handshake التفصيلي</h3>
+  <div class="tw"><table>
+    <thead><tr><th>PID</th><th>Value</th><th>أنواع النقل</th><th>المصدر</th><th>سرعة الناقل</th></tr></thead><tbody>
+    <tr><td class="en"><b>ACK</b></td><td data-answer class="mono">0010</td><td>all</td><td data-answer>host, device</td><td>all</td></tr>
+    <tr><td class="en"><b>NAK</b></td><td data-answer class="mono">1010</td><td>control, bulk, interrupt</td><td data-answer>device</td><td>all</td></tr>
+    <tr><td class="en"><b>STALL</b></td><td data-answer class="mono">1110</td><td>control, bulk, interrupt</td><td data-answer>device</td><td>all</td></tr>
+    <tr><td class="en"><b>NYET</b></td><td data-answer class="mono">0110</td><td>control Write, bulk OUT, split transactions</td><td data-answer>device</td><td data-answer><b>high فقط</b></td></tr>
+  </tbody></table></div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="bits"></span>عدّاد بتّين يحفظ لك القيم الأربع</span></div>
+    <p class="muted small" style="margin-top:0">كل القيم تنتهي بـ 10. البتّان الأولان يعدّان 00 ثم 01 ثم 10 ثم 11، من «تمام» إلى «مستحيل».</p>
+    <div class="cnt" id="cnt"></div>
+  </div>
+  <div class="co memo"><span class="t">حيلة</span>المصدر: ACK وحده يرسله الطرفان، والباقي يرسله الجهاز فقط. NYET وحده للـhigh speed. أنواع الـToken الأربعة: OUT و IN و SOF و SETUP.</div>
+  <div class="co exam"><span class="t">لاحظ</span>Isochronous ما يستخدم أي handshake، لهذا NAK و STALL مكتوب عندهما control و bulk و interrupt بدون iso.</div>
+  <div class="lab">
+    <div class="lab-h"><span class="ttl"><span data-i="game"></span>مطابقة سريعة</span><span class="spacer"></span><span class="muted small" id="tgScore"></span></div>
+    <div id="typeGame"></div>
+  </div>
+</section>
+
+<section class="sec" id="fixes" data-title="أخطاء في الملف الداعم" data-group="المراجعة">
+  <div class="sh"><span class="no">14</span><h2>أخطاء وتناقضات في الملف الداعم</h2></div>
+  <p class="lead">هذه فقط الأمور المؤكدة 100%. باقي الملف صحيح. الاختبارات بهذه الصفحة تسألك بالمعلومة الصحيحة.</p>
+  <div class="fix"><h4>1. «COM أسرع وأحدث من LPT»</h4><div class="bd"><p><span class="lb2">التناقض:</span> جدول المقارنة بنفس الملف يعطي LPT سرعة 8 Mbps، و COM سرعة 20 kbps.</p><p><span class="lb2">الصحيح:</span> LPT أسرع من COM، لأنه تفرعي ينقل عدة بتات معاً، و COM ينقل بت بت.</p><p class="muted small">بالامتحان: إذا سُئلت أي منفذ أسرع، اعتمد الجدول: USB ثم LPT ثم COM.</p></div></div>
+  <div class="fix"><h4>2. «USB له بت للإرسال وبت للاستقبال»</h4><div class="bd"><p><span class="lb2">التناقض:</span> صفحة الوصلة بنفس الملف تقول إن القطبين 2 و 3 كلاهما للإرسال والاستقبال.</p><p><span class="lb2">الصحيح:</span> D+ و D− زوج تفاضلي واحد، والإرسال والاستقبال يتناوبان عليه.</p></div></div>
+  <div class="fix"><h4>3. سهم IN token من الجهاز إلى الـHost بالمخططات</h4><div class="bd"><p><span class="lb2">التناقض:</span> الملف يقول إن أول رسالة تطلع دائماً من الـHost، وإن الـHost يبدأ التواصل بإرسال token packet.</p><p><span class="lb2">الصحيح:</span> الـHost يرسل كل الـtokens، حتى IN token. الجهاز يرد بالـDATA.</p></div></div>
+  <div class="fix"><h4>4. عنوان «أنواع الـHandshake: the end point»</h4><div class="bd"><p><span class="lb2">الصحيح:</span> الـEnd point بفر داخل الجهاز، وليس نوع Handshake. أنواع الـHandshake أربعة: ACK و NAK و STALL و NYET.</p></div></div>
+  <div class="fix"><h4>5. «RG45»</h4><div class="bd"><p><span class="lb2">الصحيح:</span> RJ45.</p></div></div>
+  <div class="fix"><h4>6. «VGA منفذ تسلسلي»</h4><div class="bd"><p><span class="lb2">الصحيح:</span> VGA منفذ عرض تماثلي (analog) ينقل إشارات الألوان الثلاثة وإشارات التزامن على أقطاب منفصلة. عدد الأقطاب 15 ووظيفة عرض الصورة صحيحان.</p></div></div>
+  <div class="fix"><h4>7. «USB 1.0 مخصص فقط للبيانات»</h4><div class="bd"><p><span class="lb2">الصحيح:</span> USB 1.0 كان فيه قطب التغذية 5V من البداية، فكان ينقل طاقة أيضاً. ميزة USB 2.0 الأساسية هي High Speed بسرعة 480 Mbps.</p></div></div>
+  <div class="fix"><h4>8. «لا حاجة للطاقة إذا كانت تحتاج أقل من 5 volt»</h4><div class="bd"><p><span class="lb2">الصحيح:</span> الـUSB يعطي جهداً ثابتاً 5V، والحد هو التيار والاستطاعة (بـUSB 2.0 حتى 500mA، يعني 2.5W). الأجهزة قليلة الاستهلاك تتغذى منه، والكبيرة مثل الطابعة تحتاج تغذية خارجية.</p></div></div>
+  <div class="co note"><span class="t">نقطة دقيقة، وليست خطأ</span>الملف يقول CRC «يكتشف الخطأ ويصححه». بدقة: CRC يكتشف، والتصحيح يتم بإعادة الإرسال، والملف نفسه يذكر إعادة الإرسال. بالامتحان اكتب: CRC لاكتشاف الأخطاء، وتُصحح بإعادة الإرسال. جرّب «أفسد حزمة بيانات» بالقسم 09.</div>
+</section>
+
+<section class="sec" id="why" data-title="أسئلة علّل وقارن" data-group="المراجعة">
+  <div class="sh"><span class="no">15</span><h2>أسئلة «علّل» و«قارن» بأجوبة نموذجية</h2></div>
+  <p class="lead">جاوب بصوتك أولاً، ثم افتح الجواب وقارن.</p>
+  <div class="row"><button class="btn" id="whyAll">افتح الكل</button><button class="btn quiet" id="whyNone">أغلق الكل</button></div>
+  <div class="why" id="whyList"></div>
+</section>
+
+<section class="sec" id="quiz" data-title="الاختبار الشامل" data-group="المراجعة">
+  <div class="sh"><span class="no">16</span><h2>الاختبار الشامل</h2></div>
+  <p class="lead">«تدريب» يشرح كل جواب فوراً. «امتحان» يعطيك 20 سؤالاً بـ 15 دقيقة بلا مساعدة، ويطلع النتيجة بالآخر مع تحليل لكل قسم.</p>
+  <div class="lab" id="quizLab">
+    <div class="lab-h"><div class="seg" id="qzMode"></div><div class="seg" id="qzPool"></div><span class="spacer"></span><button class="btn pri" id="qzStart">ابدأ</button></div>
+    <div id="qzBody"><p class="muted">اختر الوضع واضغط «ابدأ». الأزرار 1 إلى 4 تختار الجواب، و Enter ينقلك للسؤال التالي.</p></div>
+  </div>
+  <p id="qzHistory" class="muted small"></p>
+</section>
+
+<section class="sec" id="cards" data-title="بطاقات الحفظ" data-group="المراجعة">
+  <div class="sh"><span class="no">17</span><h2>بطاقات الحفظ</h2></div>
+  <p class="lead">نظام الصناديق الثلاثة: البطاقة التي تعرفها تنتقل للصندوق التالي وتطلع لك أقل. التي نسيتها ترجع للصندوق الأول وتطلع كل جلسة.</p>
+  <div class="lab deck">
+    <div class="boxes" id="boxes"></div>
+    <button class="fc" id="fc" aria-label="اقلب البطاقة"><div class="in"><div class="face front" id="fcF"></div><div class="face back" id="fcB"></div></div></button>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcAgain"><kbd>1</kbd>لسا ما حفظتها</button>
+      <button class="btn pri" id="fcKnow"><kbd>2</kbd>أعرفها</button>
+    </div>
+    <p class="muted small" style="text-align:center" id="fcPos"></p>
+    <div class="row" style="justify-content:center"><button class="btn quiet" id="fcAll">راجع كل البطاقات</button><button class="btn quiet" id="fcResetBoxes">صفّر الصناديق</button></div>
+  </div>
+</section>
+
+</div>
+</div>
+</div>
+
+<div class="ov" id="pal" role="dialog" aria-modal="true" aria-label="بحث"><div class="panel"><input id="palIn" placeholder="ابحث عن فكرة: CRC، العنوان 0، STALL" autocomplete="off"><div class="res" id="palRes"></div></div></div>
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-label="الاختصارات"><div class="panel"><div class="pb">
+  <h3 style="margin-top:0">اختصارات لوحة المفاتيح</h3>
+  <div class="keys">
+    <span><kbd>J</kbd></span><span>القسم السابق</span>
+    <span><kbd>K</kbd></span><span>القسم التالي</span>
+    <span><kbd>Ctrl</kbd>+<kbd>K</kbd></span><span>بحث، أو اضغط <kbd>/</kbd></span>
+    <span><kbd>H</kbd></span><span>تسميع: إخفاء الأجوبة وإظهارها</span>
+    <span><kbd>F</kbd></span><span>وضع التركيز: قسم واحد بالشاشة</span>
+    <span><kbd>T</kbd></span><span>المظهر: تلقائي، فاتح، داكن</span>
+    <span><kbd>M</kbd></span><span>علّم القسم الحالي «متقن»</span>
+    <span><kbd>Space</kbd></span><span>بالمشغّل: تشغيل وإيقاف. بالبطاقات: قلب</span>
+    <span><kbd>←</kbd></span><span>بالمشغّل: خطوة للأمام</span>
+    <span><kbd>→</kbd></span><span>بالمشغّل: خطوة للخلف</span>
+    <span><kbd>1</kbd>–<kbd>4</kbd></span><span>بالاختبار: اختيار الجواب</span>
+    <span><kbd>Esc</kbd></span><span>إغلاق النوافذ</span>
+  </div>
+  <div class="row end"><button class="btn" data-close>إغلاق</button></div>
+</div></div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><span id="toastA"></span></div>
+
+<script>
+const DATA = {
+ports:[
+ {id:'com',nm:'COM',pins:9,shape:'dsub',rows:[5,4],kind:'تسلسلي: بت بت',
+  html:'<p>ينقل البيانات بت بت، وله قطب واحد للإرسال وقطب واحد للاستقبال. بروتوكوله <b class="en">RS-232C</b>.</p><p>أهم استخداماته: <b>برمجة الـswitch</b>، و<b>وصل حاسب شخصي (مودم) بحاسب صناعي</b>، لأن بروتوكوله <b>وثوقيته عالية</b>.</p>'},
+ {id:'lpt',nm:'LPT',pins:25,shape:'dsub',rows:[13,12],kind:'تفرعي، منفذ الطابعة',
+  html:'<p>ينقل البيانات للطابعة.</p><p>أهم استخداماته: <b>التحكم بالدارات الإلكترونية</b>، لأن فيه أكثر من بت (دبوس) خرج وأكثر من بت دخل. منفذ تفرعي فيتحكم بأكثر من مهمة.</p>'},
+ {id:'vga',nm:'VGA (DB15)',pins:15,shape:'dsub',rows:[5,5,5],kind:'عرض الصورة',
+  html:'<p>مهمته عرض الصورة على الشاشة.</p><p class="muted small">الملف يسميه «تسلسلي»، والصحيح أنه تماثلي (analog). راجع القسم 14.</p>'},
+ {id:'rj',nm:'RJ45',pins:8,shape:'rj',kind:'الشبكة Ethernet',
+  html:'<p>منفذ الشبكة <span class="en">Ethernet</span>.</p><p class="muted small">الملف يكتبه RG45، والاسم الصحيح RJ45. عدد أقطابه غير مطلوب بالمقرر.</p>'},
+ {id:'usb',nm:'USB',pins:4,shape:'usb',kind:'الأهم',
+  html:'<p><b class="en">Universal Serial Bus</b>: ناقل تسلسلي عالمي، موجود على جميع المنصات، وتطوره ما توقف عند حد.</p><p>ينقل البيانات <b>بشكل تفاضلي</b> على الزوج D+ و D−، ويصل معه حتى <b>127 جهاز</b>.</p>'}],
+race:{speed:[['COM',0.02,'20 kbps'],['LPT',8,'8 Mbps'],['USB 2.0',480,'480 Mbps'],['USB 3.0',4800,'4.8 Gbps']],
+      devices:[['COM',1,'1'],['LPT',1,'1 (8 daisy-chain)'],['USB',127,'127']]},
+seqs:{control:'Control',intIn:'Interrupt IN',intOut:'Interrupt OUT',bulkIn:'Bulk IN',bulkOut:'Bulk OUT',isoIn:'Iso IN',isoOut:'Iso OUT'},
+why:[
+ ['علّل: نستخدم أنماط نقل مختلفة في USB.','بسبب اختلاف طبيعة الطرفية الموصولة. القرص ينقل كمية كبيرة ويقبل التأخير (Bulk)، الماوس يرسل بيانات قليلة متفرقة يجب أن تصل بوقتها (Interrupt)، والصوت والفيديو يحتاجان زمناً حقيقياً (Isochronous).'],
+ ['علّل: منفذ USB بسرعة high وصلناه بطرفية low، فصارت سرعة المنفذ low بعد مدة.','لأن الجهاز لا يدعم السرعة العالية، فيخفّض المنفذ سرعته بما يناسب الطرفية. جهازان مختلفان بالسرعة يعملان على سرعة الأقل.'],
+ ['علّل: يأخذ الجهاز العنوان 0 عند وصله لأول مرة.','لأن الـUSB لا يعرف بعد نوع الجهاز (ماوس، كيبورد، طابعة). العنوان 0 محجوز للجهاز الذي لم يتعيّن عنوانه. يطلب الـHost معلومات عنه، وبعد التعرف عليه يزيل العنوان 0 ويعطيه عنواناً فارغاً من 1 إلى 127.'],
+ ['علّل: حقل ADDR فيه 7 بت، لكن USB يعنون 127 جهازاً فقط.','7 بت تعطي 2 أس 7، يعني 128 عنواناً من 0 إلى 127. العنوان 0 محجوز للجهاز الذي لم يتعيّن عنوانه بعد، فيبقى 127.'],
+ ['علّل: لا يوجد تصحيح أخطاء ولا ACK في نمط Isochronous.','لأن USB تعتمد على خوارزمية اكتشاف الأخطاء وتصحيحها، وهذا يتطلب وقتاً. النقل المتزامن يحتاج سرعة وزمناً حقيقياً (صوت، فيديو، لايف مباراة). تأخير الصور يوقف الفيديو، وهذا غير مسموح، فالأخطاء العرضية مقبولة.'],
+ ['علّل: نستعمل Bulk مع القرص.','لأن البيانات كبيرة والسرعة مهمة، لكن يمكننا التأخير.'],
+ ['علّل: نستعمل Interrupt مع الماوس ولوحة المفاتيح.','لأنها تنقل كمية قليلة بأوقات متفرقة ويجب أن تصل بوقتها. هذه الأجهزة تطلب انتباه الـHost دورياً، والتعامل يكون حسب الأولوية.'],
+ ['علّل: أول نمط يعمل عند وصل أي طرفية هو Control.','لأنه يتيح للـHost قراءة معلومات الجهاز وتحديد عنوانه وإعداداته، وجميع أجهزة USB تدعمه. بعدها يختار الجهاز نمطاً من الباقي.'],
+ ['علّل: يُستخدم منفذ LPT للتحكم بالدارات الإلكترونية.','لأن فيه أكثر من بت (دبوس) خرج وأكثر من بت دخل، وهو تفرعي يتحكم بأكثر من مهمة.'],
+ ['علّل: يُستخدم منفذ COM لبرمجة الـswitch ووصل حاسب شخصي بحاسب صناعي.','لأن بروتوكوله RS-232C وثوقيته عالية.'],
+ ['علّل: يكفي الماوس أن تكون سرعة USB عنده Low Speed.','لأن الماوس يحتاج مرونة في الكبل، ولا يحتاج سرعة عالية.'],
+ ['علّل: الطابعة تحتاج تغذية خارجية والماوس لا.','الـUSB يغذي الأجهزة قليلة الاستهلاك (ماوس، كيبورد، شحن موبايل). الطابعة تستهلك أكثر مما يعطيه المنفذ، فتحتاج تغذية خارجية.'],
+ ['علّل: USB منفذ موثوق.','لأنه يملك خوارزمية CRC لاكتشاف الأخطاء، ويعيد إرسال الحزمة الخاطئة، ولا يعمل عشوائياً. والـHost Controller يتحقق من وصول كل Packet.'],
+ ['علّل: نضع token ببداية الـTransaction و handshake بنهايتها.','الـtoken للتنظيم والتحكم: يحدد الجهاز والـendpoint ونوع العملية. الـhandshake يضمن التوصيل الصحيح وتصحيح الأخطاء: يؤكد الوصول أو يطلب الإعادة.'],
+ ['علّل: PID حجمه 8 بت مع أن نوع الحزمة يحتاج 4 بت.','لأنه 4 بت ونفيها. المستقبل يقارن النصفين، وإذا لم يكن أحدهما نفي الآخر، يعرف أن الـPID تلف أثناء النقل.'],
+ ['علّل: كلما كبرت البيانات كبر حجم الـCRC.','حزم Token و SOF صغيرة فيكفيها CRC بـ 5 بت. حزمة Data تحمل حتى 1024 بايت، فتحتاج CRC بـ 16 بت لتكشف الأخطاء.'],
+ ['علّل: الـHost لا يملك End Point.','عنده بفرات تقوم بنفس العمل، لكنه يعمل كبداية ونهاية للاتصال بنقاط (endpoints) الجهاز.'],
+ ['قارن بين المنافذ الخارجية من حيث السرعة وعدد الأجهزة.','ارسم جدول القسم 02. LPT: 8 Mbps، 25 قطب، جهاز واحد (8 مع daisy-chain)، طابعات وماسحات. COM (RS-232C): 20 kbps (115k)، 9 أقطاب، جهاز واحد، مودم وماوس. USB 2.0: 480 Mbps و USB 3.0: 4.8 Gbps، 4 أقطاب، 127 جهاز، ماوس وكيبورد وقرص وصوت وطابعة. الأسرع USB.'],
+ ['اذكر مكونات USB.','Host Controller ينظّم عمل الـUSB ويتخاطب عن طريقه مع الأجهزة، و Root Hub، و Functions (الطرفيات). ويمكن إضافة Hubs بينها.'],
+ ['اذكر مهام شريحة الـHost Controller.','1. إعطاء وتنظيم عناوين الأجهزة. 2. نظام المصادقة: التحقق من وصول كل Packet وإعادة الإرسال عند الخطأ بفضل CRC. 3. مراقبة الحالة والنشاط و Error Checking. 4. تبادل البيانات مع الطرفيات. 5. تنسيق البيانات للـbus وترجمتها لـformat يفهمه نظام التشغيل. 6. اكتشاف توصيل وإزالة الأجهزة ونوع الطرفية.'],
+ ['اشرح أقسام نمط Control.','Setup: الـHost يرسل SETUP token ثم طلباً مثل Get_device_descr، وينتظر ACK. Data: IN token ثم DATA من الجهاز ثم ACK، والبيانات الكبيرة على دفعات. Status: عكس اتجاه Data، يعني OUT token ثم DATA ثم ACK من الجهاز، كرد من الـHost بأنه تعرّف على الطرفية.']],
+quiz:[
+ ['ports','كم قطباً في منفذ COM؟',['4','9','15','25'],1,'COM تسلسلي من 9 أقطاب.'],
+ ['ports','كم قطباً في منفذ LPT؟',['9','15','25','4'],2,'منفذ الطابعة من 25 قطب.'],
+ ['ports','كم قطباً في منفذ VGA (DB15)؟',['9','15','25','4'],1,'15 قطب، لعرض الصورة.'],
+ ['ports','كم قطباً في وصلة USB؟',['2','4','9','5'],1,'VCC و D− و D+ و GND.'],
+ ['ports','منفذ تفرعي يُستخدم للتحكم بالدارات الإلكترونية:',['COM','USB','LPT','VGA'],2,'فيه أكثر من بت خرج وأكثر من بت دخل.'],
+ ['ports','من أهم استخدامات منفذ COM:',['عرض الصورة','برمجة switch ووصل حاسب شخصي بحاسب صناعي','الشبكة','نقل الصوت'],1,'لأن بروتوكوله وثوقيته عالية.'],
+ ['ports','RS-232C هو:',['بروتوكول منافذ COM','إصدار USB','نوع كبل شبكة','خوارزمية فحص'],0,'من ملاحظة الملف.'],
+ ['ports','منفذ الشبكة Ethernet هو:',['RJ45','LPT','DB15','COM'],0,'الاسم الصحيح RJ45.'],
+ ['compare','الترتيب الصحيح من الأبطأ للأسرع:',['LPT ثم COM ثم USB','COM ثم LPT ثم USB','USB ثم LPT ثم COM','COM ثم USB ثم LPT'],1,'COM بـ 20 kbps، ثم LPT بـ 8 Mbps، ثم USB بـ 480 Mbps فأعلى.'],
+ ['compare','كم جهازاً يصل على منفذ LPT مع daisy-chain؟',['1','8','127','4'],1,'جهاز واحد عادةً، و 8 مع daisy-chain.'],
+ ['compare','عدد الأجهزة الأعظمي على USB:',['8','128','127','255'],2,'7 بت للعنوان، والعنوان 0 محجوز.'],
+ ['compare','الوسط الناقل لمنفذ COM حسب الجدول:',['كبل 25 ناقل','سلك مجدول Twisted-pair بكبل 9 أقطاب','كبل خاص بأربعة أسلاك','ألياف ضوئية'],1,'Twisted-pair، 9 أقطاب.'],
+ ['features','من ميزات Ease of Use:',['التكوين التلقائي','CRC','480 Mbps','25 قطب'],0,'واجهة وحيدة، تكوين تلقائي، سهولة توصيل، بلا تغذية خارجية للأجهزة الصغيرة.'],
+ ['features','من USB Basics:',['سهل، سريع، موثوق، غير مكلف','تفرعي، 25 قطب','بلا CRC','جهاز واحد فقط'],0,'أربع صفات.'],
+ ['features','USB «قابل للتوسيع» يعني:',['يصل معه حتى 127 جهاز','سرعته تزيد','الكبل يطول','يدعم VGA'],0,'أي منفذ آخر يصل معه جهاز واحد.'],
+ ['versions','سرعتا USB 1.0:',['12 Mbps و 1.5 Mbps','480 Mbps و 12 Mbps','1.5 Gbps و 12 Gbps','4.8 و 10 Gbps'],0,'Full Speed بـ 12 و Low Speed بـ 1.5.'],
+ ['versions','USB 1.1 بالنسبة لـ 1.0:',['أسرع بعشر مرات','نفس السرعات مع تحسين التوافق والأداء وإصلاح المشاكل','يدعم High Speed','لا يدعم Low Speed'],1,'نسخة محسّنة بنفس السرعات.'],
+ ['versions','سرعة USB 2.0 (High Speed):',['12 Mbps','480 Mbps','4.8 Gbps','10 Gbps'],1,'480 Mbps.'],
+ ['versions','سرعة USB 3.0 حسب المقرر:',['480 Mbps','4.8 Gbps','10 Gbps','12 Mbps'],1,'Superspeed بـ 4.8 Gbps.'],
+ ['versions','سرعة USB 3.1:',['4.8 Gbps','5 Gbps','10 Gbps','20 Gbps'],2,'10 Gbps.'],
+ ['versions','وحدة قياس سرعة USB:',['byte','bit','word','Hz'],1,'السرعة دائماً بالـbit.'],
+ ['versions','جهازان مختلفان بالسرعة موصولان معاً يعملان على:',['سرعة الأعلى','سرعة الأقل','متوسط السرعتين','سرعة المنفذ دائماً'],1,'قاعدة الملف.'],
+ ['versions','متى يكون كبل USB مجدولاً؟',['دائماً','عند Low Speed فقط','عند Full Speed أو أعلى','لا يكون مجدولاً'],2,'Full أو أعلى يعني كبل مجدول.'],
+ ['versions','لماذا يكفي الماوس Low Speed؟',['لأنه يحتاج مرونة في الكبل لا سرعة','لأنه لا يدعم CRC','لأنه يحتاج تغذية خارجية','لأنه يستخدم Isochronous'],0,'من الملف.'],
+ ['components','مكونات USB:',['Host Controller و Root Hub و Functions','CPU و RAM و ROM','SYNC و PID و EOP','LPT و COM و VGA'],0,'المكونات الثلاثة.'],
+ ['components','الـFunctions هي:',['الطرفيات: أي جهاز يتصل','شريحة العناوين','حزم التحكم','أقطاب الوصلة'],0,'Functions هي الطرفيات.'],
+ ['components','عن طريق أي مكوّن يتخاطب الـUSB مع الأجهزة؟',['Host Controller','Function','Endpoint','CRC'],0,'الـHost Controller ينظّم عمل الـUSB.'],
+ ['hostctl','العنوان الذي يأخذه الجهاز عند وصله لأول مرة:',['1','127','0','255'],2,'0 محجوز للجهاز الجديد.'],
+ ['hostctl','بعد تعرّف الـHost على الجهاز يعطيه عنواناً من:',['0 إلى 127','1 إلى 127','1 إلى 128','0 إلى 255'],1,'أول عنوان فارغ من 1 إلى 127.'],
+ ['hostctl','عند فصل الطرفية:',['تبقى إعداداتها','تُحذف إعداداتها','يأخذ عنوانها 0','يتوقف الـUSB'],1,'من الملف.'],
+ ['hostctl','أول رسالة تطلع دائماً من:',['الجهاز','الـHub','الـHost','الـFunction'],2,'ملاحظة الملف.'],
+ ['hub','الـHub:',['مكرر بدخل وحيد وخرج حتى 4، يمرر بالاتجاهين ويدير الطاقة','شريحة تعطي العناوين','نوع حزمة','نمط نقل'],0,'تعريف الـHub ووظيفته.'],
+ ['hub','القطب الأول (الأحمر) في وصلة USB:',['GND','D+','VCC بـ +5V','D−'],2,'أحمر يعني تغذية +5 VDC.'],
+ ['hub','القطب الرابع (الأسود):',['VCC','GND','D−','D+'],1,'أسود يعني أرضي.'],
+ ['hub','القطبان 2 و 3 (D− و D+):',['2 للإرسال و 3 للاستقبال','إرسال واستقبال تفاضلي، وكلاهما للإرسال والاستقبال','تغذية','أرضي'],1,'لا وظيفة محددة لأحدهما.'],
+ ['modes','لماذا نستخدم أنماط نقل مختلفة؟',['لاختلاف طبيعة الطرفية','لاختلاف نظام التشغيل','لزيادة عدد الأجهزة','لتوفير الطاقة'],0,'من الملف.'],
+ ['modes','أول نمط يعمل عند وصل أي طرفية:',['Bulk','Interrupt','Control','Isochronous'],2,'Control، بغض النظر عن نوع الطرفية.'],
+ ['modes','نمط تدعمه جميع أجهزة USB:',['Bulk','Control','Isochronous','Interrupt'],1,'جميع الأجهزة تدعم عمليات نمط التحكم.'],
+ ['modes','بيانات كبيرة، السرعة مهمة، والتأخير مقبول:',['Bulk','Interrupt','Isochronous','Control'],0,'مثل ملف لطابعة أو قرص.'],
+ ['modes','بيانات قليلة بأوقات متفرقة يجب أن تصل بوقتها:',['Bulk','Interrupt','Isochronous','Control'],1,'ماوس وكيبورد.'],
+ ['modes','النمط الوحيد الذي لا يدعم إعادة الإرسال التلقائي:',['Control','Bulk','Interrupt','Isochronous'],3,'لا ACK ولا تصحيح.'],
+ ['modes','بمثال الملف، الـphone يستعمل:',['Bulk','Interrupt','Isochronous','Control فقط'],2,'disk مع Bulk، mouse مع Interrupt، phone مع Isochronous.'],
+ ['seqs','أقسام نمط Control:',['Token و Data و Handshake','Setup و Data و Status','IN و OUT و SOF','SYNC و PID و EOP'],1,'ثلاثة أقسام.'],
+ ['seqs','اتجاه مرحلة Status في Control:',['نفس اتجاه Data','عكس اتجاه Data، أو IN إذا لا يوجد Data','دائماً OUT','دائماً IN'],1,'من جدول Types of Transfers.'],
+ ['seqs','في Isochronous تتألف كل Transaction من:',['Token و Data فقط','Token و Handshake','Data و Handshake','Token و Data و Handshake'],0,'بلا Handshake.'],
+ ['seqs','IN تعني:',['الـHost يرسل للجهاز (كتابة)','الجهاز يرسل للـHost (قراءة)','بداية الإطار','نهاية الحزمة'],1,'IN قراءة، OUT كتابة.'],
+ ['seqs','من يرسل IN token؟',['الجهاز','الـHost','الـHub','كلاهما بالتناوب'],1,'الـHost يرسل كل الـtokens. IN معناها أنه يطلب من الجهاز أن يرسل.'],
+ ['endp','Ep0 مخصص لـ:',['نقل البيانات','رسائل التحكم واستقبال المعلومات','الطاقة','SOF'],1,'Ep1 و Ep2 و Ep3 لنقل البيانات.'],
+ ['endp','الـHost:',['يملك Ep0 فقط','لا يملك End Point، ويعمل كبداية ونهاية للاتصال','يملك 4 endpoints','يملك 127 endpoint'],1,'عنده بفرات لكن لا endpoint.'],
+ ['endp','الماوس بمثال الملف يستعمل على Ep3:',['Interrupt IN','Interrupt OUT','Bulk IN','Iso IN'],0,'يرسل حركته للـHost فقط.'],
+ ['trans','كل Transaction تتألف من:',['Token و Data و Handshake','SYNC و EOP','Setup و Status','Hub و Host'],0,'Transfer يتقسم Transactions، وكل Transaction حزم.'],
+ ['trans','الحزمة الأولى دائماً في المعالجة، وتحدد الهدف والغاية:',['Data','Handshake','Token','SOF'],2,'Token packet.'],
+ ['trans','حقول Handshake packet حسب مخطط الملف:',['PID فقط','PID و DATA و CRC','PID و ADDRESS و ENDPOINT و CRC','CRC فقط'],0,'الـPID وحده يحمل الحالة.'],
+ ['packets','حجم PID:',['4 bits','7 bits','8 bits (4 ونفيها)','16 bits'],2,'4 بت ونفيها.'],
+ ['packets','حجم ADDR:',['4 bits','5 bits','7 bits','8 bits'],2,'7 بت.'],
+ ['packets','حجم ENDP:',['4 bits','5 bits','7 bits','11 bits'],0,'4 بت.'],
+ ['packets','حجم CRC في Token packet:',['5 bits','8 bits','16 bits','32 bits'],0,'5 بت. وفي Data packet بـ 16.'],
+ ['packets','حجم CRC في Data packet:',['5 bits','8 bits','16 bits','32 bits'],2,'البيانات أكبر، فالـCRC أكبر.'],
+ ['packets','حجم SYNC بسرعة High:',['8 bits','16 bits','32 bits','4 bits'],2,'8 لـ low/full و 32 لـ high.'],
+ ['packets','وظيفة EOP:',['مزامنة','معرفة انتهاء الـPacket','فحص الخطأ','عنوان الجهاز'],1,'End Of Packet.'],
+ ['packets','حجم Frame Number في SOF:',['7 bits','8 bits','11 bits','16 bits'],2,'11 بت.'],
+ ['packets','أقصى حجم Data في حزمة Low speed:',['8 bytes','64 bytes','1023 bytes','1024 bytes'],0,'8 (low)، 1023 (full)، 1024 (high).'],
+ ['packets','أقصى حجم Data في حزمة Full speed:',['8 bytes','1023 bytes','1024 bytes','512 bytes'],1,'1023 bytes.'],
+ ['packets','CRC:',['يكتشف الخطأ، ويُصحح بإعادة الإرسال','يضغط البيانات','يزامن الأجهزة','يعطي العناوين'],0,'يحوّل البيانات لكثير حدود ويقسم عليه، والباقي غير الصفري يعني خطأ.'],
+ ['types','SOF:',['يحمل بيانات المستخدم','للتزامن فقط بلا data، يدل على بداية الإطار ورقمه','نوع handshake','يحجز العنوان'],1,'ملاحظة الملف.'],
+ ['types','وصلت ماوس وطلبت منه «اطبع». الرد:',['ACK','NAK','STALL','NYET'],2,'طلب أمر لا تدعمه الطرفية.'],
+ ['types','handshake يعمل على high speed فقط:',['ACK','NAK','STALL','NYET'],3,'NYET.'],
+ ['types','handshake مصدره الـhost والـdevice:',['ACK','NAK','STALL','NYET'],0,'الباقي من الـdevice فقط.'],
+ ['types','قيمة PID لـ ACK:',['0010','1010','1110','0110'],0,'ACK هو 0010.'],
+ ['types','المستقبل لم يستطع الاستقبال، أو لا يوجد بيانات للإرسال:',['ACK','NAK','STALL','NYET'],1,'NAK.'],
+ ['fixes','أي منفذ أسرع حسب جدول المقارنة؟',['COM','LPT','كلاهما نفس السرعة','لا يمكن المقارنة'],1,'LPT بـ 8 Mbps، و COM بـ 20 kbps.'],
+ ['fixes','الـEnd point (ENDP) هو:',['نوع من الـHandshake','بفر داخل الجهاز','نوع token','نمط نقل'],1,'أنواع الـHandshake أربعة فقط.'],
+ ['fixes','D+ و D− في USB:',['خط إرسال وخط استقبال منفصلان','زوج تفاضلي واحد للإرسال والاستقبال','خطا تغذية','خط أرضي وخط بيانات'],1,'الملف نفسه يقول إن القطبين للإرسال والاستقبال.']],
+cards:[
+ ['COM','تسلسلي، 9 أقطاب، قطب إرسال وقطب استقبال، بروتوكول RS-232C، سرعة 20 kbps (115k)، جهاز واحد. لبرمجة switch ووصل حاسب شخصي بحاسب صناعي لأن وثوقيته عالية.'],
+ ['LPT','منفذ الطابعة، تفرعي، 25 قطب، 8 Mbps، جهاز واحد أو 8 مع daisy-chain. للتحكم بالدارات الإلكترونية.'],
+ ['VGA (DB15)','15 قطب، لعرض الصورة.'],
+ ['RJ45','منفذ الشبكة Ethernet.'],
+ ['USB','Universal Serial Bus: ناقل تسلسلي عالمي، تفاضلي، 4 أقطاب، حتى 127 جهاز.'],
+ ['ميزات USB الأربع','قابل للتوسيع (127 جهاز)، أداء عالٍ، توصيل قياسي، منفذ عام.'],
+ ['USB Basics','سهل، سريع، موثوق (CRC)، غير مكلف.'],
+ ['Ease of Use','واجهة وحيدة، تكوين تلقائي، سهولة توصيل، بلا تغذية خارجية للأجهزة الصغيرة.'],
+ ['سرعات USB','1.0 و 1.1: بـ 1.5 و 12 Mbps. 2.0: بـ 480 Mbps. 3.0: بـ 4.8 Gbps. 3.1: بـ 10 Gbps.'],
+ ['جهازان مختلفان بالسرعة','يعملان على سرعة الأقل.'],
+ ['مكونات USB','Host Controller، Root Hub، Functions (طرفيات).'],
+ ['مهام Host Controller','عنونة، مصادقة، مراقبة و Error Checking، تبادل بيانات، تنسيق، اكتشاف التوصيل والإزالة.'],
+ ['العنوان 0','محجوز للجهاز الموصول لأول مرة قبل تعيين عنوانه.'],
+ ['Hub','مكرر، دخل وحيد، خرج حتى 4. يمرر بالاتجاهين ويدير الطاقة.'],
+ ['أقطاب USB','1 أحمر VCC +5V. 2 أبيض D−. 3 أخضر D+. 4 أسود GND.'],
+ ['Control','أول نمط لأي طرفية، تدعمه كل الأجهزة، على Ep0. أقسامه: Setup و Data و Status.'],
+ ['Bulk','بيانات كبيرة، السرعة مهمة، التأخير مقبول. قرص، طابعة، ماسح.'],
+ ['Interrupt','بيانات قليلة متفرقة يجب أن تصل بوقتها. ماوس، كيبورد.'],
+ ['Isochronous','زمن حقيقي، أسرع الأنماط، بلا ACK ولا تصحيح ولا إعادة إرسال. صوت، فيديو، phone.'],
+ ['IN و OUT','IN: الجهاز يرسل للـHost (قراءة). OUT: الـHost يرسل للجهاز (كتابة).'],
+ ['Transaction','Token، ثم Data، ثم Handshake.'],
+ ['Token packet','SYNC بـ 8 أو 32، PID بـ 8، ADDR بـ 7، ENDP بـ 4، CRC بـ 5، ثم EOP.'],
+ ['Data packet','SYNC، PID بـ 8، DATA حتى 8 أو 1023 أو 1024 بايت، CRC بـ 16، ثم EOP.'],
+ ['SOF packet','SYNC، PID بـ 8، Frame Number بـ 11، CRC بـ 5، ثم EOP. للتزامن فقط.'],
+ ['Handshake packet','SYNC، PID بـ 8، ثم EOP.'],
+ ['أنواع Token','OUT، IN، SOF، SETUP.'],
+ ['أنواع Handshake','ACK 0010، NAK 1010، STALL 1110، NYET 0110 (high فقط).'],
+ ['Endpoint','بفر داخل الجهاز. Ep0 للتحكم، Ep1 إلى Ep3 للبيانات. الـHost لا يملك endpoint.'],
+ ['CRC','يحوّل البيانات لكثير حدود ويقسم عليه. باقٍ غير صفري يعني خطأ. يكبر مع حجم البيانات.']]
+};
+</script>
+
+<script>
+(()=>{
+'use strict';
+window.__errs=[];window.addEventListener('error',e=>{window.__errs.push(e.message);document.body.dataset.err=window.__errs.join(' | ')});
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LEC=document.body.dataset.lecture;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(`study:${LEC}:${k}`);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(`study:${LEC}:${k}`,JSON.stringify(v))}catch(e){}}};
+const gget=(k,d)=>{try{const v=localStorage.getItem('study:'+k);return v==null?d:v}catch(e){return d}}, gset=(k,v)=>{try{localStorage.setItem('study:'+k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ focus:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',
+ print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',key:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',pause:'<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/>',
+ next:'<path d="M15 6l-6 6 6 6"/>',prev:'<path d="M9 6l6 6-6 6"/>',restart:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+ hand:'<path d="M8 13V5a2 2 0 0 1 4 0v6M12 11V4a2 2 0 0 1 4 0v7M16 11V7a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',tree:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5 16.5M12 11.5l7 5"/>',
+ wave:'<path d="M2 12h3l2-6 4 12 3-9 2 3h6"/>',route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>',
+ game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13h.01"/>',bits:'<rect x="3" y="7" width="4" height="10" rx="1"/><rect x="10" y="7" width="4" height="10" rx="1"/><rect x="17" y="7" width="4" height="10" rx="1"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+$$('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+$('#bMenu').innerHTML=icon('menu');
+
+let tT;
+const hideToast=()=>$('#toast').classList.remove('show');
+function toast(msg,act,fn){$('#toastT').textContent=msg;const a=$('#toastA');a.innerHTML='';
+  if(act){const b=document.createElement('button');b.className='btn';b.textContent=act;b.onclick=()=>{fn();hideToast()};a.appendChild(b)}
+  $('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(hideToast,act?9000:2600)}
+
+function Seg(el,opts,val,onChange){el.setAttribute('role','radiogroup');let cur=String(val);
+  el.innerHTML=opts.map(([v,l])=>`<button type="button" role="radio" data-v="${esc(v)}">${l}</button>`).join('');
+  const btns=$$('button',el);
+  const set=(v,fire=true)=>{cur=String(v);btns.forEach(b=>{const on=b.dataset.v===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    if(!btns.some(b=>b.tabIndex===0))btns[0].tabIndex=0;if(fire&&onChange)onChange(cur)};
+  btns.forEach((b,i)=>{b.onclick=()=>set(b.dataset.v);b.onkeydown=e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;e.preventDefault();e.stopPropagation();const n=btns[(i+d+btns.length)%btns.length];n.focus();set(n.dataset.v)}});
+  set(cur,false);return{set,get:()=>cur}}
+
+/* theme */
+const root=document.documentElement;
+function applyTheme(p){const d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;root.dataset.theme=d;root.dataset.pref=p;
+  const lab={auto:'تلقائي',light:'فاتح',dark:'داكن'}[p];const b=$('#bTheme');b.innerHTML=icon(p==='auto'?'auto':p==='dark'?'moon':'sun');b.title=`المظهر: ${lab} (T)`;b.setAttribute('aria-label',`المظهر: ${lab}`)}
+function cycleTheme(){const o=['auto','light','dark'];const n=o[(o.indexOf(root.dataset.pref||'auto')+1)%3];gset('theme',n);applyTheme(n);toast('المظهر: '+{auto:'تلقائي حسب الجهاز',light:'فاتح',dark:'داكن'}[n])}
+applyTheme(root.dataset.pref||'auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((root.dataset.pref||'auto')==='auto')applyTheme('auto')});
+$('#bTheme').onclick=cycleTheme;
+
+/* sections, nav, progress */
+const secs=$$('section.sec');
+const masterable=secs.filter(s=>!s.hasAttribute('data-nomaster'));
+let done=store.get('done',null);
+if(!done){done={};try{Object.assign(done,JSON.parse(localStorage.getItem('coa2_lec1_done')||'{}'))}catch(e){}delete done.map}
+const visited=store.get('visited',{});
+const qstats=store.get('quiz',{});
+const secTitle=s=>s.dataset.title;
+let g='',navH='';secs.forEach(s=>{if(s.dataset.group!==g){g=s.dataset.group;navH+=`<div class="navgrp">${g}</div>`}
+  const no=$('.no',s);navH+=`<a class="navlink" href="#${s.id}" data-s="${s.id}"><span class="st"></span><span class="n">${no?no.textContent:''}</span><span>${secTitle(s)}</span></a>`});
+$('#nav').innerHTML=navH;
+$('#mapGrid').innerHTML=secs.filter(s=>s.id!=='map').map(s=>`<a href="#${s.id}"><b>${$('.no',s).textContent} ${secTitle(s)}</b><span>${s.dataset.group}</span></a>`).join('');
+masterable.forEach(s=>{const f=document.createElement('div');f.className='sf';const ix=secs.indexOf(s),prev=secs[ix-1],next=secs[ix+1];
+  f.innerHTML=`<label class="switch"><input type="checkbox" data-master="${s.id}">أتقنت هذا القسم</label><span class="spacer"></span>`+
+   (prev?`<a class="btn quiet" href="#${prev.id}">${icon('prev')}${secTitle(prev)}</a>`:'')+(next?`<a class="btn" href="#${next.id}">${secTitle(next)}${icon('next')}</a>`:'');
+  s.appendChild(f)});
+$$('[data-master]').forEach(cb=>{cb.checked=!!done[cb.dataset.master];cb.onchange=()=>setDone(cb.dataset.master,cb.checked)});
+function setDone(id,v){done[id]=v;store.set('done',done);const cb=$(`[data-master="${id}"]`);if(cb)cb.checked=v;refresh();if(v)toast('أتقنت: '+secTitle($('#'+id)))}
+function secAcc(id){let r=0,w=0;DATA.quiz.forEach((q,i)=>{if(q[0]===id&&qstats[i]){r+=qstats[i].r;w+=qstats[i].w}});return{r,w}}
+const isWeak=id=>{const a=secAcc(id);return a.r+a.w>=2&&a.r/(a.r+a.w)<.7};
+function refresh(){const n=masterable.length,d=masterable.filter(s=>done[s.id]).length;
+  $('#mDone').textContent=`${d}/${n}`;$('#ring').style.strokeDashoffset=113.1*(1-d/n);$('#progbar').style.width=(d/n*100)+'%';
+  let R=0,W=0;Object.values(qstats).forEach(s=>{R+=s.r;W+=s.w});
+  $('#mQuiz').textContent=R+W?`دقة الاختبار: ${Math.round(R/(R+W)*100)}% من ${R+W} جواب`:'دقة الاختبار: لا يوجد بعد';
+  $$('.navlink').forEach(a=>{const id=a.dataset.s;a.classList.toggle('done',!!done[id]);a.classList.toggle('visited',!!visited[id]);
+    const wk=isWeak(id);a.classList.toggle('weak',wk);a.title=wk?'قسم ضعيف بالاختبار: راجعه':''})}
+refresh();
+let curId=secs[0].id;
+function setCur(id){if(!id||!$('#'+id))return;curId=id;const s=$('#'+id);secs.forEach(x=>x.classList.toggle('cur',x.id===id));
+  $$('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.s===id));
+  $('#curTitle').textContent=($('.no',s)?$('.no',s).textContent+'  ':'')+secTitle(s);
+  if(!visited[id]){visited[id]=1;store.set('visited',visited);refresh()}store.set('pos',id)}
+const io=new IntersectionObserver(es=>{if(document.body.classList.contains('focus'))return;es.forEach(e=>{if(e.isIntersecting)setCur(e.target.id)})},{rootMargin:'-35% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+setCur(curId);
+function go(id){const s=$('#'+id);if(!s)return;document.body.classList.remove('navopen');
+  if(document.body.classList.contains('focus')){setCur(id);scrollTo({top:0,behavior:'auto'})}else{s.scrollIntoView({behavior:RM?'auto':'smooth'});setCur(id)}
+  history.replaceState(null,'','#'+id)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!id||!$('#'+id))return;e.preventDefault();go(id)});
+const step=d=>{const i=secs.findIndex(s=>s.id===curId);go(secs[Math.min(secs.length-1,Math.max(0,i+d))].id)};
+$('#bMenu').onclick=()=>document.body.classList.toggle('navopen');$('#scrim').onclick=()=>document.body.classList.remove('navopen');
+function toggleFocus(){const on=document.body.classList.toggle('focus');$('#bFocus').setAttribute('aria-pressed',on);setCur(curId);if(on)scrollTo({top:0});else go(curId);toast(on?'وضع التركيز: قسم واحد بالشاشة. K للتالي، J للسابق، وزر القائمة يفتح الأقسام':'وضع التركيز متوقف')}
+$('#bFocus').onclick=toggleFocus;
+function setRecall(on){document.body.classList.toggle('recall',on);$('#bRecall').setAttribute('aria-pressed',on);
+  $$('[data-answer]').forEach(e=>{e.classList.remove('shown');if(on){e.tabIndex=0;e.setAttribute('role','button')}else{e.removeAttribute('tabindex');e.removeAttribute('role')}});gset('recall',on?'1':'0')}
+const toggleRecall=()=>{const on=!document.body.classList.contains('recall');setRecall(on);toast(on?'التسميع شغّال: اضغط أي جواب مخفي لتكشفه':'الأجوبة ظاهرة')};
+$('#bRecall').onclick=toggleRecall;
+$('#cmpRecall').onclick=()=>{setRecall(true);toast('التسميع شغّال. اضغط الخلايا بعد ما تقول الجواب')};
+document.addEventListener('click',e=>{if(!document.body.classList.contains('recall'))return;const a=e.target.closest('[data-answer]:not(.shown)');if(a){e.preventDefault();e.stopPropagation();a.classList.add('shown')}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('[data-answer]:not(.shown)')&&document.body.classList.contains('recall')){e.preventDefault();t.classList.add('shown')}});
+if(gget('recall','0')==='1')setRecall(true);
+$('#bPrint').onclick=()=>window.print();
+addEventListener('beforeprint',()=>$$('details').forEach(d=>{d.dataset.wo=d.open?'1':'0';d.open=true}));
+addEventListener('afterprint',()=>$$('details').forEach(d=>{if(d.dataset.wo)d.open=d.dataset.wo==='1'}));
+
+/* overlays + palette */
+const openOv=id=>$('#'+id).classList.add('open'), closeAll=()=>$$('.ov').forEach(o=>o.classList.remove('open'));
+$$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeAll()}));
+$('#bHelp').onclick=()=>openOv('help');
+const norm=s=>s.toLowerCase().replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const IDX=[];secs.forEach(s=>{IDX.push({t:secTitle(s),sub:'قسم',id:s.id});$$('h3,.card h4,.fix h4,.lab-h .ttl',s).forEach(h=>IDX.push({t:h.textContent.trim(),sub:secTitle(s),el:h}))});
+DATA.why.forEach(w=>IDX.push({t:w[0],sub:'علّل وقارن',why:w[0]}));DATA.cards.forEach((c,i)=>IDX.push({t:c[0]+': '+c[1].slice(0,70),sub:'بطاقة حفظ',card:i}));
+IDX.forEach(x=>x.n=norm(x.t+' '+x.sub));
+let palSel=0,palList=[];
+function palRender(){const terms=norm($('#palIn').value.trim()).split(/\s+/).filter(Boolean);
+  palList=(terms.length?IDX.filter(x=>terms.every(t=>x.n.includes(t))):IDX.filter(x=>x.sub==='قسم')).slice(0,14);palSel=0;
+  $('#palRes').innerHTML=palList.length?palList.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(x.t)}<small>${esc(x.sub)}</small></button>`).join(''):'<p class="muted" style="padding:8px 12px">ما في نتيجة. جرّب كلمة أقصر.</p>';
+  $$('#palRes button').forEach(b=>b.onclick=()=>palGo(+b.dataset.i))}
+function flash(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function palGo(i){const x=palList[i];if(!x)return;closeAll();
+  if(x.id)return go(x.id);
+  if(x.why){go('why');const d=$$('#whyList details').find(d=>$('summary',d).textContent===x.why);if(d){d.open=true;setTimeout(()=>{d.scrollIntoView({block:'center'});flash(d)},RM?0:450)}return}
+  if(x.card!=null){go('cards');deckJump(x.card);return}
+  go(x.el.closest('section').id);setTimeout(()=>{x.el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});flash(x.el)},RM?0:450)}
+function openPal(){openOv('pal');$('#palIn').value='';palRender();setTimeout(()=>$('#palIn').focus(),20)}
+$('#bSearch').onclick=openPal;$('#palIn').oninput=palRender;
+$('#palIn').onkeydown=e=>{const bs=$$('#palRes button');if(!bs.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();palSel=(palSel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===palSel));bs[palSel].scrollIntoView({block:'nearest'})}if(e.key==='Enter'){e.preventDefault();palGo(palSel)}};
+
+/* keyboard */
+let keyScope=null;
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
+  if(e.key==='Escape'){closeAll();document.body.classList.remove('navopen');return}
+  if($('.ov.open'))return;
+  const t=e.target instanceof Element?e.target:document.body;if(t.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const inBtn=t.matches('button,a,[role=button],[role=radio]');
+  if(keyScope&&keyScope(e,inBtn))return;
+  const k=e.key.toLowerCase();
+  if(k==='j')step(-1);else if(k==='k')step(1);else if(k==='t')cycleTheme();else if(k==='f')toggleFocus();else if(k==='h')toggleRecall();
+  else if(k==='m'){if(!$('#'+curId).hasAttribute('data-nomaster'))setDone(curId,!done[curId])}
+  else if(k==='/'){e.preventDefault();openPal()}else if(e.key==='?')openOv('help')});
+
+/* questions */
+function renderQ(host,q,{feedback=true,onAnswer}={}){const order=shuffle([0,1,2,3]);
+  host.innerHTML=`<div class="qq">${esc(q[1])}</div><div class="opts">${order.map((k,i)=>`<button class="opt" data-k="${k}"><span class="k">${i+1}</span><span>${esc(q[2][k])}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  let answered=false;
+  const pick=b=>{if(answered)return;answered=true;const k=+b.dataset.k,ok=k===q[3];
+    if(feedback){b.classList.add(ok?'ok':'no');if(!ok)$$('.opt',host).find(x=>+x.dataset.k===q[3]).classList.add('ok');
+      const fb=$('.fb',host);fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b class="h">${ok?'صح':'الجواب: '+esc(q[2][q[3]])}</b>${esc(q[4])}`}
+    else b.classList.add('sel');
+    $$('.opt',host).forEach(x=>x.disabled=true);onAnswer&&onAnswer(ok,k)};
+  $$('.opt',host).forEach(b=>b.onclick=()=>pick(b));
+  return{pickNum:n=>{const b=$$('.opt',host)[n-1];if(b)pick(b)}}}
+function record(i,ok){const s=qstats[i]||{r:0,w:0};ok?s.r++:s.w++;qstats[i]=s;store.set('quiz',qstats);refresh()}
+
+/* mini-checks */
+masterable.forEach(s=>{const pool=DATA.quiz.map((q,i)=>[q,i]).filter(([q])=>q[0]===s.id);if(pool.length<2)return;
+  const box=document.createElement('div');box.className='mc no-print';s.insertBefore(box,$('.sf',s));
+  const run=()=>{const pick=shuffle(pool).slice(0,2);let got=0,n=0;
+    box.innerHTML=`<div class="mch"><b>تحقق سريع</b><span class="muted small">جاوب السؤالين صح ليتعلّم القسم «متقن».</span><span class="spacer"></span><button class="btn quiet" data-re>أسئلة أخرى</button></div><div class="mcq"></div><div class="mcq"></div><div class="mcr" aria-live="polite"></div>`;
+    $('[data-re]',box).onclick=run;
+    $$('.mcq',box).forEach((h,j)=>renderQ(h,pick[j][0],{onAnswer:ok=>{record(pick[j][1],ok);n++;if(ok)got++;if(n===2){
+      $('.mcr',box).innerHTML=got===2?`<span class="verdict ok">2 من 2. علّمت القسم «متقن».</span>`:`<span class="verdict no">${got} من 2. راجع القسم ثم جرّب أسئلة أخرى.</span>`;if(got===2&&!done[s.id])setDone(s.id,true)}}}))};
+  run()});
+
+/* ports rack */
+const portShape=p=>p.shape==='usb'?`<div class="shape usb">${'<i></i>'.repeat(4)}</div>`:p.shape==='rj'?`<div class="shape rj">${'<i></i>'.repeat(8)}</div>`:`<div class="shape dsub">${p.rows.map(n=>`<div class="r">${'<i></i>'.repeat(n)}</div>`).join('')}</div>`;
+$('#rack').innerHTML=DATA.ports.map(p=>`<button class="port" data-p="${p.id}" aria-pressed="false">${portShape(p)}<span class="nm">${p.nm}</span><span class="pc">${p.id==='rj'?'network':p.pins+' pins'}</span></button>`).join('');
+function showPort(id){const p=DATA.ports.find(x=>x.id===id);$$('.port').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===id));
+  $('#pdetail').innerHTML=`<h4>${p.nm}</h4><div class="row" style="margin:2px 0 6px">${p.id!=='rj'?`<span class="chip acc">${p.pins} قطب</span>`:''}<span class="chip">${p.kind}</span></div>${p.html}`}
+$$('.port').forEach(b=>b.onclick=()=>showPort(b.dataset.p));showPort('usb');
+
+/* race */
+function race(kind){const d=DATA.race[kind];
+  $('#race').innerHTML=d.map(r=>`<div class="rb"><span>${r[0]}</span><div class="tr"><div class="fl"></div></div><span class="v">${r[2]}</span></div>`).join('');
+  $('#raceNote').textContent=kind==='speed'?'مقياس لوغاريتمي: كل خطوة ضرب بعشرة. الفرق بين COM و USB 3.0 أكثر من مئتي ألف ضعف.':'USB وحده يصل معه 127 جهاز. COM و LPT جهاز واحد لكل منفذ.';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#race .fl').forEach((f,i)=>{const v=d[i][1];f.style.width=(kind==='speed'?Math.max(3,(Math.log10(v)+2)/6*100):Math.max(2,v/127*100))+'%'})))}
+Seg($('#raceSeg'),[['speed','السرعة'],['devices','عدد الأجهزة']],'speed',race);race('speed');
+
+/* speed sim */
+const SP=[['1.5','Low'],['12','Full'],['480','High']];
+const spNm={1.5:'Low، 1.5 Mbps',12:'Full، 12 Mbps',480:'High، 480 Mbps'};
+let spA,spB;
+function spRun(){const a=+spA.get(),b=+spB.get(),m=Math.min(a,b);let t=`الاتصال يعمل على <b>${spNm[m]}</b>. `;
+  t+=a>b?'المنفذ أسرع، والطرفية ما تدعم السرعة العالية، فيخفّض المنفذ سرعته بما يناسبها.':b>a?'الطرفية أسرع من المنفذ، فتشتغل بسرعة المنفذ الأبطأ.':'السرعتان متساويتان، ما في تخفيض.';
+  if(m>=12)t+=' الكبل مجدول لأن السرعة Full أو أعلى.';$('#spRes').innerHTML=t}
+spA=Seg($('#spA'),SP,'480',spRun);spB=Seg($('#spB'),SP,'1.5',spRun);spRun();
+
+/* speed tree */
+const raiseHot=sel=>{const svg=$(sel+' svg'),first=$('.node',svg);$$('.ln.hot',svg).forEach(l=>svg.insertBefore(l,first))};
+const TN={host:{x:430,y:24,w:150,h:44,t:['2.0 HOST','AND ROOT HUB'],host:1},
+ hub2:{x:110,y:130,w:100,h:36,t:['2.0 HUB'],p:'host',s:'High',hub:1},hs:{x:265,y:130,w:116,h:36,t:['HIGH-SPEED','DEVICE'],p:'host',s:'High',dev:'High'},
+ fs:{x:430,y:130,w:116,h:36,t:['FULL-SPEED','DEVICE'],p:'host',s:'Full',dev:'Full'},ls:{x:595,y:130,w:116,h:36,t:['LOW-SPEED','DEVICE'],p:'host',s:'Low',dev:'Low'},
+ hub1:{x:760,y:130,w:100,h:36,t:['1.x HUB'],p:'host',s:'Full',hub:1,lab:'LOW/FULL'},
+ a:{x:60,y:250,w:100,h:36,t:['HIGH-SPEED'],p:'hub2',s:'High',dev:'High'},b:{x:170,y:305,w:100,h:36,t:['FULL-SPEED'],p:'hub2',s:'Full',dev:'Full'},c:{x:280,y:250,w:100,h:36,t:['LOW-SPEED'],p:'hub2',s:'Low',dev:'Low'},
+ d:{x:600,y:250,w:116,h:36,t:['HIGH-SPEED','DEVICE'],p:'hub1',s:'Full',dev:'High'},e:{x:710,y:305,w:100,h:36,t:['FULL-SPEED'],p:'hub1',s:'Full',dev:'Full'},f:{x:820,y:250,w:100,h:36,t:['LOW-SPEED'],p:'hub1',s:'Low',dev:'Low'}};
+const rank={Low:1,Full:2,High:3},nmS={Low:'Low (1.5 Mbps)',Full:'Full (12 Mbps)',High:'High (480 Mbps)'};
+const keyAct=(g,f)=>{g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+(function drawTree(){let s='',l='';
+  for(const[k,n]of Object.entries(TN)){if(!n.p)continue;const p=TN[n.p];const y1=p.y+p.h/2,ym=Math.round((y1+n.y-n.h/2)/2);
+    l+=`<path class="ln" data-e="${k}" d="M${p.x} ${y1} V${ym} H${n.x} V${n.y-n.h/2}"/><text class="spd ${n.s}" x="${n.x+6}" y="${ym+15}">${n.lab||n.s.toUpperCase()}</text>`}
+  for(const[k,n]of Object.entries(TN)){const cls=n.host?'hostbox':n.hub?'hub':'box';const tc=n.host?'tx hosttx':'tx';
+    s+=`<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="${n.t.join(' ')}"><rect class="${cls}" x="${n.x-n.w/2}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="6"/>${n.t.map((t,i)=>`<text class="${tc}" x="${n.x}" y="${n.y+(n.t.length===1?4:i?13:-3)}" text-anchor="middle">${t}</text>`).join('')}</g>`}
+  $('#speedTree').innerHTML=`<svg viewBox="0 0 880 335" role="img" aria-label="مخطط سرعات USB">${l}${s}</svg>`;
+  $$('#speedTree .node').forEach(g=>keyAct(g,()=>treePick(g.dataset.n)))})();
+function treePick(k){$$('#speedTree .ln').forEach(x=>x.classList.remove('hot'));$$('#speedTree .node').forEach(x=>x.classList.toggle('hot',x.dataset.n===k));
+  const n=TN[k];if(n.host){$('#speedSay').textContent='الـHost والـRoot Hub من نوع 2.0: يدعمان حتى High. اضغط أحد الأجهزة.';return}
+  const path=[];let c=k;while(TN[c].p){path.push(c);$(`#speedTree .ln[data-e="${c}"]`).classList.add('hot');c=TN[c].p}
+  raiseHot('#speedTree');
+  const eff=path.reduce((m,x)=>rank[TN[x].s]<rank[m]?TN[x].s:m,'High');
+  if(n.hub){$('#speedSay').innerHTML=`${n.t[0]}: الوصلة بينه وبين الـHost تعمل على <b>${nmS[n.s]}</b>.${k==='hub1'?' الـHub من نوع <span class="en">1.x</span> ما يدعم High، فكل ما تحته لا يتجاوز Full.':''}`;return}
+  let t=`جهاز يدعم <b>${nmS[n.dev]}</b>. سرعته الفعلية: <b>${nmS[eff]}</b>.`;
+  t+=rank[eff]<rank[n.dev]?' انخفضت لأن الـHub الذي فوقه من نوع <span class="en">1.x</span> ولا يدعم High. الوصلة تعمل بسرعة الطرف الأبطأ.':' كل الوصلات بطريقه تدعم سرعته.';
+  $('#speedSay').innerHTML=t}
+
+/* components tree */
+const CT={host:{x:370,y:36},hubA:{x:200,y:130,p:'host'},disk:{x:600,y:250,p:'host'},hubB:{x:105,y:215,p:'hubA'},kb:{x:295,y:215,p:'hubA'},sp:{x:55,y:290,p:'hubB'},pr:{x:170,y:290,p:'hubB'}};
+const CTL={hubA:'HUB',hubB:'HUB',disk:'Disk',kb:'Keyboard',sp:'Speaker',pr:'Printer'};
+(function drawComp(){let l='',n='';for(const[k,v]of Object.entries(CT)){if(v.p){const p=CT[v.p];l+=`<line class="ln" data-e="${k}" x1="${p.x}" y1="${p.y+(v.p==='host'?26:25)}" x2="${v.x}" y2="${v.y-(k.startsWith('hub')?25:16)}"/>`}}
+  for(const[k,v]of Object.entries(CT)){
+    if(k==='host')n+=`<g class="node" data-n="host" tabindex="0" role="button" aria-label="Host"><rect class="hostbox" x="${v.x-70}" y="${v.y-26}" width="140" height="52" rx="6"/><text class="tx hosttx" x="${v.x}" y="${v.y-4}" text-anchor="middle">Host</text><text class="tx hosttx" x="${v.x}" y="${v.y+15}" text-anchor="middle" opacity=".75">Root Hub</text></g>`;
+    else if(k.startsWith('hub'))n+=`<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="Hub"><circle class="hub" cx="${v.x}" cy="${v.y}" r="25"/><text class="tx" x="${v.x}" y="${v.y+4}" text-anchor="middle">HUB</text></g>`;
+    else n+=`<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="${CTL[k]}"><rect class="box fnbox" x="${v.x-46}" y="${v.y-16}" width="92" height="32" rx="5"/><text class="tx" x="${v.x}" y="${v.y+4}" text-anchor="middle">${CTL[k]}</text></g>`}
+  $('#compTree').innerHTML=`<svg viewBox="0 0 700 320" role="img" aria-label="شجرة مكونات USB">${l}${n}</svg>`;
+  $$('#compTree .node').forEach(g=>keyAct(g,()=>compPick(g.dataset.n)))})();
+function compPick(k){$$('#compTree .ln').forEach(x=>x.classList.remove('hot'));$$('#compTree .node').forEach(x=>x.classList.toggle('hot',x.dataset.n===k));
+  let c=k,hubs=0;while(CT[c].p){$(`#compTree .ln[data-e="${c}"]`).classList.add('hot');c=CT[c].p;if(c.startsWith('hub'))hubs++}
+  raiseHot('#compTree');
+  $('#compSay').innerHTML=k==='host'?'<b>Host و Root Hub:</b> الـHost Controller ينظّم عمل الـUSB، وعن طريقه يتخاطب مع الأجهزة. الـRoot Hub جذر الشجرة. منه تطلع أول رسالة دائماً.':
+   k.startsWith('hub')?'<b>HUB:</b> مكرّر بدخل وحيد وخرج حتى 4. يمرر البيانات بين الـhost والـdevice بالاتجاهين، ويدير الطاقة.':
+   `<b>${CTL[k]}: طرفية (Function).</b> رسالتها تمر ${hubs?`عبر ${hubs===1?'Hub واحد':hubs+' Hubs'} ثم الـRoot Hub`:'مباشرة إلى الـRoot Hub'} حتى توصل للـHost. تأخذ عنواناً من 1 إلى 127.`}
+
+/* enumeration */
+const ST=[['اكتشاف','الـHost يكتشف جهازاً جديداً'],['العنوان 0','عنوان محجوز مؤقت'],['Control على Ep0','SETUP و Get_Descriptor'],['الوصف','الجهاز يعرّف بنفسه'],['عنوان جديد','أول عنوان فارغ من 1 إلى 127'],['نمطه','ينتقل لنمط جهازه']];
+$('#stations').innerHTML=ST.map(s=>`<div class="stn"><b>${s[0]}</b>${s[1]}</div>`).join('');
+$('#addr').innerHTML=Array.from({length:128},(_,i)=>`<i class="${i?'':'zero'}" title="${i}"></i>`).join('');
+const ENDEV=[['flash','فلاشة','Bulk'],['mouse','ماوس','Interrupt'],['kb','لوحة مفاتيح','Interrupt'],['printer','طابعة','Bulk'],['phone','هاتف IP','Isochronous']];
+const enSeg=Seg($('#enDev'),ENDEV.map(d=>[d[0],d[1]]),'flash');
+let enDevs=[],enBusy=false;const cells=$$('#addr i');
+function enRender(){cells.forEach((c,i)=>{if(i)c.className=enDevs.some(d=>d.addr===i)?'used':''});
+  $('#enList').innerHTML=enDevs.length?enDevs.map(d=>`<span class="dev">${d.name}: العنوان <b class="mono">${d.addr}</b>، نمط <b class="en">${d.mode}</b><button class="btn" data-a="${d.addr}">افصل</button></span>`).join(''):'<span class="muted small">لا يوجد أجهزة موصولة.</span>';
+  $$('#enList [data-a]').forEach(b=>b.onclick=()=>{const a=+b.dataset.a,d=enDevs.find(x=>x.addr===a);enDevs=enDevs.filter(x=>x.addr!==a);
+    $('#enSay').innerHTML=`فصلت «${d.name}». الـHost اكتشف الإزالة، <b>حذف إعداداته</b>، وحرّر العنوان ${a}.`;enRender()})}
+$('#enPlug').onclick=()=>{if(enBusy)return;const d=ENDEV.find(x=>x[0]===enSeg.get());const used=new Set(enDevs.map(x=>x.addr));let addr=1;while(used.has(addr))addr++;
+  if(addr>127){$('#enSay').textContent='وصلت 127 جهاز: ما في عنوان فارغ.';return}
+  enBusy=true;$('#enPlug').disabled=true;const S=$$('.stn');
+  const say=[`الـHost Controller <b>اكتشف توصيل</b> ${d[1]}.`,`الجهاز أخذ <b>العنوان 0</b>، المحجوز للجهاز الجديد، لأن الـUSB ما يعرف نوعه بعد.`,
+   `<b>Control Transfer</b> على <b>Ep0</b>: الـHost، ومنه أول رسالة دائماً، يرسل SETUP token وطلب Get_Device_Descriptor.`,`الجهاز يرد بوصفه: «أنا ${d[1]}». الـHost تعرّف على نوع الطرفية.`,
+   `الـHost <b>أزال العنوان 0</b> وأعطاه <b>العنوان ${addr}</b>، أول عنوان فارغ من 1 إلى 127.`,`انتهى Control. الجهاز يستعمل الآن نمط <b>${d[2]}</b>.`];
+  let i=0;const tick=()=>{S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('past',j<i)});$('#enSay').innerHTML=`<b>${i+1} من 6:</b> `+say[i];
+    cells[0].classList.toggle('busy',i>=1&&i<=3);
+    if(i===4)cells[addr].className='used';
+    if(i===5){enDevs.push({name:d[1],mode:d[2],addr});enRender();enBusy=false;$('#enPlug').disabled=false;setTimeout(()=>S.forEach(s=>s.classList.remove('on','past')),2500);return}
+    i++;setTimeout(tick,RM?150:1100)};tick()};
+enRender();
+
+/* pins */
+const PINS={1:'<b>Pin 1، VCC، أحمر:</b> تغذية +5 VDC.',2:'<b>Pin 2، D−، أبيض:</b> Data −. مع القطب 3 ينقلان البيانات بشكل تفاضلي، وكلاهما للإرسال والاستقبال.',3:'<b>Pin 3، D+، أخضر:</b> Data +. زوج تفاضلي مع القطب 2.',4:'<b>Pin 4، GND، أسود:</b> الأرضي (Ground).'};
+$$('.pin').forEach(p=>p.onclick=()=>{$$('.pin').forEach(x=>x.setAttribute('aria-pressed',x===p));$('#pinSay').innerHTML=PINS[p.dataset.p]});
+
+/* wave */
+let wBits=[1,0,1,1,0,0,1,0];
+function drawWave(){const noise=$('#waveNoise').checked,bw=66,x0=70;let dp='',dm='',lbl='',nz='';
+  wBits.forEach((b,i)=>{const x=x0+i*bw,n=noise?Math.round(Math.sin(i*2.3+1)*10):0,p=(b?38:68)+n,m=(b?112:82)+n;
+    dp+=`${i?'L':'M'}${x} ${p} L${x+bw} ${p} `;dm+=`${i?'L':'M'}${x} ${m} L${x+bw} ${m} `;
+    lbl+=`<text class="bt" x="${x+bw/2}" y="152" text-anchor="middle">${b}</text>`;if(noise)nz+=`<text class="lb" x="${x+bw/2}" y="18" text-anchor="middle">${n>0?'+':''}${n}</text>`});
+  $('#waveSvg').innerHTML=`<svg viewBox="0 0 620 165"><line class="gl" x1="${x0}" y1="75" x2="${x0+bw*8}" y2="75"/><text class="lb" x="10" y="42">D+</text><text class="lb" x="10" y="116">D−</text><text class="lb" x="10" y="152">bits</text>${noise?'<text class="lb" x="10" y="18">noise</text>':''}<path class="dp" d="${dp}"/><path class="dm" d="${dm}"/>${lbl}${nz}</svg>`}
+$('#waveNew').onclick=()=>{wBits=wBits.map(()=>Math.random()<.5?1:0);drawWave()};$('#waveNoise').onchange=drawWave;drawWave();
+
+/* wizard */
+const WZ=[{q:'هل هذه أول لحظة بعد وصل الجهاز، والـHost يريد يتعرف عليه ويعطيه عنواناً؟',y:'Control',n:1},
+ {q:'هل البيانات لازم توصل بالزمن الحقيقي (صوت، فيديو، بث)، والأخطاء العرضية مقبولة؟',y:'Isochronous',n:2},
+ {q:'هل البيانات كبيرة، وما في مشكلة إذا تأخرت قليلاً؟',y:'Bulk',n:'Interrupt'}];
+const WHYM={Control:'أول نمط لأي طرفية، يقرأ معلوماتها ويعطيها عنواناً.',Isochronous:'زمن حقيقي، بلا ACK ولا إعادة إرسال.',Bulk:'كمية كبيرة، السرعة مهمة، والتأخير مقبول.',Interrupt:'كمية قليلة، بأوقات متفرقة، ويجب أن تصل بوقتها.'};
+function wz(i,trail=[]){const box=$('#wizard');const tr=trail.length?`<p class="muted small">أجوبتك: ${trail.join('، ')}</p>`:'';
+  if(typeof i==='string'){box.innerHTML=`${tr}<p class="qq">النمط: <span class="chip acc">${i}</span></p><p>${WHYM[i]}</p>`;return}
+  const s=WZ[i];box.innerHTML=`${tr}<p class="qq">${s.q}</p><div class="row"><button class="btn" data-y>نعم</button><button class="btn" data-n>لا</button></div>`;
+  $('[data-y]',box).onclick=()=>wz(s.y,[...trail,'نعم']);$('[data-n]',box).onclick=()=>wz(s.n,[...trail,'لا'])}
+$('#wzReset').onclick=()=>wz(0);wz(0);
+
+/* mini games */
+function miniGame(host,scoreEl,items,optsFor){let order=shuffle(items),i=0,sc=0,an=0;
+  const show=()=>{const [q,a,e]=order[i];const opts=optsFor(a);
+    host.innerHTML=`<div class="qmeta">${i+1} من ${order.length}</div><div class="qq">${q}</div><div class="opts">${opts.map((o,j)=>`<button class="opt" data-o="${o}"><span class="k">${j+1}</span><span class="en">${o}</span></button>`).join('')}</div><div class="fb" aria-live="polite"></div><div class="row end"><button class="btn" data-nx disabled>التالي</button></div>`;
+    const nx=$('[data-nx]',host);
+    $$('.opt',host).forEach(b=>b.onclick=()=>{const ok=b.dataset.o===a;an++;if(ok)sc++;b.classList.add(ok?'ok':'no');if(!ok)$$('.opt',host).find(x=>x.dataset.o===a).classList.add('ok');
+      $$('.opt',host).forEach(x=>x.disabled=true);const fb=$('.fb',host);fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b class="h">${ok?'صح':'الجواب: '+a}</b>${e}`;
+      scoreEl.textContent=`${sc} من ${an}`;nx.disabled=false;nx.focus({preventScroll:true})});
+    nx.onclick=()=>{i++;if(i>=order.length){host.innerHTML=`<p class="qq">انتهت الجولة: ${sc} من ${an}.</p><button class="btn pri" data-again>جولة جديدة</button>`;$('[data-again]',host).onclick=()=>{order=shuffle(items);i=0;sc=0;an=0;scoreEl.textContent='';show()};return}show()}};
+  show()}
+miniGame($('#modeGame'),$('#mgScore'),[
+ ['وصلت فلاشة للتو. أي نمط يشتغل أولاً؟','Control','أول نمط يعمل عند وصل أي طرفية هو Control.'],['نسخ ملف كبير إلى فلاشة أو قرص','Bulk','بيانات كبيرة والسرعة مهمة، والتأخير مقبول.'],
+ ['إرسال ملف إلى طابعة','Bulk','مثال الملف على Bulk.'],['تلقي بيانات من الماسح الضوئي','Bulk','مثال الملف على Bulk.'],['حركة الماوس','Interrupt','كمية قليلة، متفرقة، ويجب أن تصل بوقتها.'],
+ ['ضغط زر على لوحة المفاتيح','Interrupt','الكيبورد يطلب انتباه الـHost دورياً.'],['بث مباشر لمباراة','Isochronous','زمن حقيقي، والتأخير يوقف الفيديو.'],['هاتف IP، مكالمة صوتية','Isochronous','بمثال الملف phone يستعمل Isochronous.'],
+ ['قراءة وصف الجهاز وإعطاؤه عنواناً','Control','Control يقرأ معلومات الجهاز ويحدد عنوانه.'],['كاميرا ويب تبث فيديو','Isochronous','الأخطاء العرضية مقبولة، والتأخير غير مقبول.'],
+ ['نمط ما فيه ACK ولا إعادة إرسال','Isochronous','النوع الوحيد بلا إعادة إرسال تلقائي.'],['نمط تدعمه جميع أجهزة USB','Control','جميع الأجهزة تدعم عمليات نمط التحكم.']],()=>['Control','Bulk','Interrupt','Isochronous']);
+const TOK=['OUT','IN','SOF','SETUP'],HSK=['ACK','NAK','STALL','NYET'];
+miniGame($('#typeGame'),$('#tgScore'),[
+ ['الـHost يرسل بيانات للجهاز (كتابة)','OUT','OUT: الـHost يرسل للجهاز.'],['الجهاز يرسل بيانات للـHost (قراءة)','IN','IN: الجهاز يرسل. والـtoken نفسه يرسله الـHost.'],
+ ['بداية الإطار ورقمه، بلا data','SOF','للتزامن فقط، فيه Frame Number بـ 11 بت.'],['حجز عنوان الجهاز الموصول لأول مرة','SETUP','SETUP يبدأ مرحلة Setup بنمط Control.'],
+ ['البيانات وصلت صحيحة','ACK','قيمته 0010.'],['المستقبل ما قدر يستقبل، أو ما بقي بيانات','NAK','قيمته 1010.'],['ماوس طلبت منه «اطبع»','STALL','أمر لا تدعمه الطرفية. قيمته 1110.'],
+ ['استلم سليماً لكنه ليس جاهزاً لحزمة أخرى، بالـhigh فقط','NYET','Not YET. قيمته 0110.'],['handshake يرسله الـhost والـdevice','ACK','الباقي من الـdevice فقط.'],
+ ['قيمة PID هي 1110','STALL','0010 ACK، 0110 NYET، 1010 NAK، 1110 STALL.'],['قيمة PID هي 0110','NYET','0010 ACK، 0110 NYET، 1010 NAK، 1110 STALL.'],['قيمة PID هي 1010','NAK','0010 ACK، 0110 NYET، 1010 NAK، 1110 STALL.']],a=>TOK.includes(a)?TOK:HSK);
+
+/* sequence player */
+function buildSeq(kind,err){const S=[];const p=(st,dir,type,label,say)=>S.push({st,dir,type,label,say});
+  const bad=(st,dir,who)=>p(st,dir,'err','DATA (تالفة)',`الحزمة تلفت بالطريق. ${who} يحسب CRC فيلاقي باقي القسمة ليس صفراً، فيتجاهل الحزمة.`);
+  switch(kind){
+  case'control':
+   p('Setup','hd','tok','SETUP','بداية مرحلة Setup. الـHost يرسل token ليخبر الجهاز بنوع البيانات القادمة. الجهاز الجديد عنوانه 0، والـEndpoint هو Ep0.');
+   p('Setup','hd','dat','DATA: Get_device_descr','الطلب نفسه: «أعطني وصفك». الـHost يريد يعرف شو هالجهاز.');
+   p('Setup','dh','hs','ACK','الجهاز يؤكد أن الطلب وصل سليماً. الـHost كان ينتظر هذا الـACK.');
+   p('Data','hd','tok','IN','مرحلة Data. الـHost يرسل IN token يعني «أرسل لي». الـtoken دائماً من الـHost.');
+   p('Data','dh','dat','DATA','الجهاز يرسل الدفعة الأولى من وصفه.');p('Data','hd','hs','ACK','الـHost: استلمت سليماً.');
+   p('Data','hd','tok','IN','الوصف كبير فيُرسل على دفعات. الـHost يطلب الدفعة التالية.');p('Data','dh','dat','DATA','الدفعة الثانية.');p('Data','hd','hs','ACK','الـHost: استلمت.');
+   p('Status','hd','tok','OUT','مرحلة Status. اتجاهها عكس مرحلة Data: كانت IN، فصارت OUT.');
+   p('Status','hd','dat','DATA','الـHost يرسل حزمة بيانات، فارغة عادةً، كرد: «تعرّفت على بياناتك».');
+   p('Status','dh','hs','ACK','الجهاز يؤكد. انتهى Control، ويختار الجهاز بعده نمطه.');break;
+  case'intOut':case'bulkOut':{const nm=kind==='intOut'?'Interrupt OUT':'Bulk OUT';
+   p(nm,'hd','tok','OUT',kind==='intOut'?'الـHost يعلن أنه سيرسل للجهاز كمية قليلة.':'نفس شكل Interrupt من حيث الحزم. الفرق: كمية كبيرة، والتأخير مقبول.');
+   if(err){bad(nm,'hd','الجهاز');p(nm,'none','none','لا رد','ما في ACK. الـHost ينتظر مدة وما يجيه رد، فيعرف أن الحزمة ما وصلت سليمة.');p('إعادة','hd','tok','OUT','الـHost يعيد المحاولة. هذا معنى «التصحيح بإعادة الإرسال».')}
+   p(err?'إعادة':nm,'hd','dat','DATA',kind==='intOut'?'البيانات القليلة.':'دفعة من ملف كبير، مثلاً ملف للطابعة.');
+   p(err?'إعادة':nm,'dh','hs','ACK','الجهاز يرد ACK: وصلت. كان ممكن يرد NAK (ما قدر يستقبل) أو STALL (ما بيدعم الطلب).');break}
+  case'intIn':case'bulkIn':{const nm=kind==='intIn'?'Interrupt IN':'Bulk IN';
+   p(nm,'hd','tok','IN',kind==='intIn'?'الـHost يسأل الماوس دورياً: عندك شي؟':'الـHost يطلب بيانات من القرص أو الماسح.');
+   if(err){bad(nm,'dh','الـHost');p(nm,'none','none','لا رد','الـHost ما يرسل ACK. الجهاز يعرف أن حزمته ما وصلت.');p('إعادة','hd','tok','IN','الـHost يطلب البيانات من جديد، والجهاز يعيد إرسالها.')}
+   p(err?'إعادة':nm,'dh','dat','DATA',kind==='intIn'?'الجهاز يرسل الحركة أو الحرف. إذا ما عنده شي يرد NAK بدل DATA.':'الجهاز يرسل دفعة من الملف.');
+   p(err?'إعادة':nm,'hd','hs','ACK','الـHost: استلمت.');break}
+  case'isoOut':
+   p('Iso OUT','hd','tok','OUT','الـHost يعلن أنه سيرسل صوتاً مثلاً.');
+   if(err){bad('Iso OUT','hd','الجهاز');p('Iso OUT','none','none','لا إعادة','Isochronous ما فيه إعادة إرسال. الحزمة التالفة تضيع، والإطار التالي يكمل بوقته. الخطأ العرضي مقبول.');p('الإطار التالي','hd','tok','OUT','الإطار التالي بوقته المحدد.')}
+   p(err?'الإطار التالي':'Iso OUT','hd','dat','DATA','البيانات. وما في handshake: الـHost ما ينتظر رد.');break;
+  case'isoIn':
+   p('Iso IN','hd','tok','IN','الـHost يطلب صوت الميكروفون أو فيديو الكاميرا.');
+   if(err){bad('Iso IN','dh','الـHost');p('Iso IN','none','none','لا إعادة','ما في إعادة. السرعة أهم من التصحيح، والإطار التالي يكمل.');p('الإطار التالي','hd','tok','IN','الإطار التالي.')}
+   p(err?'الإطار التالي':'Iso IN','dh','dat','DATA','الجهاز يرسل. بلا ACK.');break}
+  return S}
+const PL={kind:'control',err:false,i:0,steps:[],playing:false,speed:1,timer:null,pred:false};
+const pk=$('#pk'),wire=$('#wire');
+Seg($('#seqKind'),Object.entries(DATA.seqs),'control',v=>{PL.kind=v;plLoad()});
+Seg($('#sSpeed'),[['0.5','0.5×'],['1','1×'],['2','2×']],'1',v=>PL.speed=+v);
+$('#seqErr').onchange=e=>{PL.err=e.target.checked;plLoad()};
+$('#seqPredict').onchange=e=>{PL.pred=e.target.checked;plPause();$('#predict').hidden=true;if(PL.pred)toast('اضغط «خطوة للأمام» وتوقّع قبل ما تظهر الحزمة')};
+$('#sRestart').innerHTML=icon('restart');$('#sPrev').innerHTML=icon('prev');$('#sNext').innerHTML=icon('next');
+function plLoad(){plPause();PL.steps=buildSeq(PL.kind,PL.err&&PL.kind!=='control');PL.i=0;
+  const c=PL.kind==='control';$('#seqErr').disabled=c;$('#seqErrWrap').title=c?'متاح لأنماط Bulk و Interrupt و Isochronous':'';
+  $('#predict').hidden=true;pk.style.opacity=0;plUI()}
+const arrowRow=s=>`<div class="arrowrow"><span class="who">HOST</span><div class="a ${s.dir==='none'?'none':s.dir} ${s.type}"><span>${esc(s.label)}</span></div><span class="who">DEVICE</span></div>`;
+function plUI(){const n=PL.steps.length;$('#sCount').textContent=`${PL.i}/${n}`;
+  $('#scrub').innerHTML=PL.steps.map((s,j)=>`<button class="${s.type} ${j<PL.i?'seen':''} ${j===PL.i-1?'now':''}" data-j="${j}" aria-label="خطوة ${j+1}"></button>`).join('');
+  $$('#scrub button').forEach(b=>b.onclick=()=>{plPause();$('#predict').hidden=true;plSeek(+b.dataset.j+1)});
+  $('#transcript').innerHTML=PL.steps.slice(0,PL.i).map((s,j)=>`<li><span class="stg">${j===0||PL.steps[j-1].st!==s.st?esc(s.st):''}</span>${arrowRow(s)}</li>`).join('');
+  $('#seqSay').innerHTML=PL.i?`<b>${PL.i} من ${n}:</b> ${PL.steps[PL.i-1].say}`:'اضغط تشغيل أو «خطوة للأمام». تابع الحزمة على السلك.';
+  $('#sPrev').disabled=PL.i===0;$('#sNext').disabled=PL.i>=n;
+  $('#sPlay').innerHTML=PL.playing?icon('pause')+'إيقاف':icon('play')+(PL.i>=n?'من جديد':PL.pred?'التالي':'تشغيل')}
+function fly(s,instant){pk.className='pk '+s.type;pk.textContent=s.label;const W=Math.max(0,wire.clientWidth-pk.offsetWidth);
+  if(s.dir==='none'){pk.style.transition='none';pk.style.transform=`translate(${W/2}px,-50%)`;pk.style.opacity=1;return}
+  const from=s.dir==='hd'?0:W,to=s.dir==='hd'?W:0;
+  pk.style.transition='none';pk.style.transform=`translate(${instant||RM?to:from}px,-50%)`;pk.style.opacity=1;
+  if(instant||RM)return;void pk.offsetWidth;pk.style.transition=`transform ${Math.round(800/PL.speed)}ms cubic-bezier(.2,.7,.2,1)`;pk.style.transform=`translate(${to}px,-50%)`}
+function plSeek(i,animate){PL.i=Math.max(0,Math.min(PL.steps.length,i));if(PL.i)fly(PL.steps[PL.i-1],!animate);else pk.style.opacity=0;plUI()}
+function plNext(){if(PL.i>=PL.steps.length)return;if(PL.pred){askPredict();return}plSeek(PL.i+1,true)}
+function plPlay(){if(PL.pred){if(PL.i>=PL.steps.length)plSeek(0);plNext();return}if(PL.i>=PL.steps.length)plSeek(0);PL.playing=true;plUI();
+  const loop=()=>{if(!PL.playing)return;if(PL.i>=PL.steps.length){plPause();return}plSeek(PL.i+1,true);PL.timer=setTimeout(loop,Math.round(2200/PL.speed))};loop()}
+function plPause(){PL.playing=false;clearTimeout(PL.timer);plUI()}
+$('#sPlay').onclick=()=>PL.playing?plPause():plPlay();$('#sNext').onclick=()=>{plPause();plNext()};$('#sPrev').onclick=()=>{plPause();$('#predict').hidden=true;plSeek(PL.i-1)};$('#sRestart').onclick=()=>{plPause();$('#predict').hidden=true;plSeek(0)};
+function askPredict(){const s=PL.steps[PL.i],box=$('#predict');box.hidden=false;
+  if(s.dir==='none'){box.innerHTML=`<p class="qq" style="font-size:16px">الخطوة الجاية: شو بيصير بعد حزمة تالفة؟ فكّر ثم اكشف.</p><div class="row"><button class="btn pri" data-ok>اكشف</button></div>`;$('[data-ok]',box).onclick=()=>{box.hidden=true;plSeek(PL.i+1,true)};return}
+  let who=null,typ=null;box.innerHTML=`<p class="qq" style="font-size:16px">توقّع الخطوة ${PL.i+1}</p><div class="row"><span class="muted" style="min-width:90px">مين يرسل؟</span><div class="seg" id="pWho"></div></div><div class="row"><span class="muted" style="min-width:90px">نوع الحزمة؟</span><div class="seg" id="pTyp"></div></div><div class="row"><button class="btn pri" id="pGo" disabled>تحقق</button><span id="pRes"></span></div>`;
+  const chk=()=>{$('#pGo').disabled=!(who&&typ)};Seg($('#pWho'),[['hd','Host'],['dh','Device']],'',v=>{who=v;chk()});Seg($('#pTyp'),[['tok','Token'],['dat','Data'],['hs','Handshake']],'',v=>{typ=v;chk()});
+  $('#pGo').onclick=()=>{const t=s.type==='err'?'dat':s.type,ok1=who===s.dir,ok2=typ===t;
+    $('#pRes').innerHTML=ok1&&ok2?'<span class="verdict ok">صح، الاثنين</span>':`<span class="verdict no">${ok1?'':'المرسل: '+(s.dir==='hd'?'Host':'Device')+'. '}${ok2?'':'النوع: '+{tok:'Token',dat:'Data',hs:'Handshake'}[t]+'.'}</span>`;
+    $('#pGo').disabled=true;plSeek(PL.i+1,true);setTimeout(()=>{if(PL.pred&&PL.i<PL.steps.length)askPredict();else box.hidden=true},RM?900:1900)}}
+plLoad();
+addEventListener('resize',()=>{if(PL.i)fly(PL.steps[PL.i-1],true)});
+
+/* endpoints */
+const EPM={3:{nm:'Disk On Key',ep:{1:['IN','Bulk IN'],2:['OUT','Bulk OUT']}},4:{nm:'Mouse',ep:{3:['IN','Interrupt IN']}},5:{nm:'IP Phone',ep:{1:['IN','Iso IN'],2:['OUT','Iso OUT']}}};
+let epD,epN,epR;
+function epRun(){if(!epR)return;const a=+epD.get(),n=+epN.get(),d=epR.get(),dev=EPM[a],e=dev.ep[n];let t=`<span class="mono">[Addr=${a}][Ep${n}][${d}]</span><br>`;
+  if(n===0)t+=`<span class="verdict ok">موجود</span> Ep0 عند كل جهاز لنمط Control، بالاتجاهين.`;
+  else if(!e)t+=`<span class="verdict no">غير موجود</span> ${dev.nm} ما عنده Ep${n} بمثال الملف.`;
+  else if(e[0]!==d)t+=`<span class="verdict no">اتجاه خاطئ</span> Ep${n} عند ${dev.nm} هو ${e[1]}.${a===4?' الماوس يرسل للـHost فقط.':''}`;
+  else t+=`<span class="verdict ok">موجود</span> ${dev.nm}: ${e[1]}. ${d==='IN'?'الجهاز يرسل للـHost (قراءة).':'الـHost يكتب للجهاز.'}`;
+  $('#epSay').innerHTML=t}
+epD=Seg($('#epDev'),[['3','3: Disk'],['4','4: Mouse'],['5','5: Phone']],'4',epRun);epN=Seg($('#epNum'),[['0','Ep0'],['1','Ep1'],['2','Ep2'],['3','Ep3']],'3',epRun);epR=Seg($('#epDir'),[['IN','IN'],['OUT','OUT']],'IN',epRun);epRun();
+
+/* packets */
+const PKD={token:[['SYNC','s','مزامنة بين المرسل والمستقبل. 8 بت لـ low/full، و 32 بت لـ high.'],['PID','8','Packet ID: نوع الحزمة (OUT أو IN أو SOF أو SETUP). 4 بت ونفيها.'],['ADDR','7','عنوان الجهاز الهدف. 7 بت تعطي 128 قيمة، نستعمل 127 والصفر محجوز.'],['ENDP','4','رقم الـEndpoint (البفر) داخل الجهاز.'],['CRC','5','فحص الخطأ: 5 بت لأن الحزمة صغيرة.'],['EOP','n/a','نهاية الحزمة.']],
+ sof:[['SYNC','s','مزامنة.'],['PID','8','نوعها SOF.'],['FRAME','11','رقم الإطار FRAME NUMBER. الـSOF للتزامن فقط، ما فيه data.'],['CRC','5','5 بت.'],['EOP','n/a','نهاية الحزمة.']],
+ data:[['SYNC','s','مزامنة.'],['PID','8','نوع حزمة البيانات.'],['DATA','d','الحمولة: حتى 8 bytes (low)، 1023 (full)، 1024 (high).'],['CRC','16','16 بت: البيانات أكبر، فالـCRC أكبر.'],['EOP','n/a','نهاية الحزمة.']],
+ hs:[['SYNC','s','مزامنة.'],['PID','8','الـPID وحده يحمل الحالة: ACK أو NAK أو STALL أو NYET. ما في عنوان ولا CRC.'],['EOP','n/a','نهاية الحزمة.']]};
+let pkT,pkS;
+function pkDraw(){if(!pkS)return;const k=pkT.get(),h=pkS.get()==='h';
+  $('#pkBar').innerHTML=PKD[k].map(([n,b],i)=>{const bits=b==='s'?(h?32:8):(b==='d'||b==='n/a')?0:+b;const lab=b==='s'?(h?'32 bits':'8 bits'):b==='d'?(h?'≤1024 B':'≤8 / ≤1023 B'):b==='n/a'?'n/a':b+' bits';
+    const w=b==='d'?60:bits?Math.max(7,bits):6;return`<button class="f-${n}" style="flex:${w}" data-i="${i}" aria-pressed="false"><b>${n==='FRAME'?'FRAME NO.':n}</b><small>${lab}</small></button>`}).join('');
+  $$('#pkBar button').forEach(b=>b.onclick=()=>{$$('#pkBar button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=PKD[k][+b.dataset.i];$('#pkSay').innerHTML=`<b>${r[0]==='FRAME'?'FRAME NUMBER':r[0]}:</b> ${r[2]}`});
+  $('#pkSay').textContent='اضغط أي حقل.'}
+pkT=Seg($('#pkType'),[['token','Token'],['sof','SOF'],['data','Data'],['hs','Handshake']],'token',pkDraw);pkS=Seg($('#pkSpeed'),[['lf','Low/Full'],['h','High']],'lf',pkDraw);pkDraw();
+
+const bin=(v,n)=>v.toString(2).padStart(n,'0');
+function bDraw(){const a=+$('#bAddr').value,e=+$('#bEndp').value;$('#bAddrV').textContent=a;$('#bEndpV').textContent=e;
+  $('#bAddrBits').innerHTML=[...bin(a,7)].map(c=>`<span class="b p">${c}</span>`).join('');$('#bEndpBits').innerHTML=[...bin(e,4)].map(c=>`<span class="b e">${c}</span>`).join('');
+  $('#bSay').innerHTML=a===0?'العنوان <b>0</b> محجوز للجهاز الجديد الذي لم يأخذ عنوانه بعد.':a===127?'127 أكبر عنوان: 7 بتات كلها 1. لهذا USB يعنون 127 جهازاً، والصفر محجوز.':
+   `الـtoken متجه للجهاز ${a}، والبفر Ep${e}. ${e===0?'Ep0 للتحكم.':'Ep1 وما بعده لنقل البيانات.'} 4 بتات للـENDP تسمح بأرقام من 0 إلى 15.`}
+$('#bAddr').oninput=bDraw;$('#bEndp').oninput=bDraw;bDraw();
+
+const PIDS={ACK:'0010',NAK:'1010',STALL:'1110',NYET:'0110'};let pidBits=[];
+const inv=s=>[...s].map(c=>c==='1'?'0':'1').join('');
+function pidDraw(){$('#pidBits').innerHTML=pidBits.map((b,i)=>`${i===4?'<span class="sep"></span>':''}<button class="b ${i<4?'c':'p'}" data-i="${i}" aria-label="بت ${i+1} قيمته ${b}">${b}</button>`).join('');
+  $$('#pidBits button').forEach(b=>b.onclick=()=>{pidBits[+b.dataset.i]^=1;pidDraw();const n=$(`#pidBits button[data-i="${b.dataset.i}"]`);if(n)n.focus()});
+  const hi=pidBits.slice(0,4).join(''),lo=pidBits.slice(4).join(''),okk=hi===inv(lo),nm=Object.keys(PIDS).find(k=>PIDS[k]===lo);
+  $('#pidVerdict').innerHTML=okk?`<span class="verdict ok">سليم${nm?': هذا PID لـ '+nm:''}</span>`:`<span class="verdict no">مرفوض: النصف الأحمر ليس نفي الأزرق</span>`}
+Seg($('#pidSel'),Object.keys(PIDS).map(k=>[k,k]),'ACK',n=>{pidBits=[...inv(PIDS[n])+PIDS[n]].map(Number);pidDraw()});
+pidBits=[...inv(PIDS.ACK)+PIDS.ACK].map(Number);pidDraw();
+
+$('#cnt').innerHTML=[['ACK','00','تمام، وصلت'],['NYET','01','وصلت، لكن مش جاهز بعد'],['NAK','10','ما قدرت هلق'],['STALL','11','ما بدعم هالطلب']].map(([n,b,t])=>
+ `<div><b class="en">${n}</b><div class="bits"><span class="b p">${b[0]}</span><span class="b p">${b[1]}</span><span class="b">1</span><span class="b">0</span></div><span class="muted small">${t}</span></div>`).join('');
+
+$('#whyList').innerHTML=DATA.why.map(([q,a])=>`<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join('');
+$('#whyAll').onclick=()=>$$('#whyList details').forEach(d=>d.open=true);$('#whyNone').onclick=()=>$$('#whyList details').forEach(d=>d.open=false);
+
+/* quiz */
+const qMode=Seg($('#qzMode'),[['practice','تدريب'],['exam','امتحان 20 سؤال']],'practice'),qPool=Seg($('#qzPool'),[['all','كل الأسئلة'],['wrong','أخطائي السابقة'],['weak','الأقسام الضعيفة']],'all');
+let QZ=null;
+function qPoolIdx(kind){const all=DATA.quiz.map((_,i)=>i);if(kind==='wrong')return all.filter(i=>qstats[i]&&qstats[i].w>0);
+  if(kind==='weak')return all.filter(i=>isWeak(DATA.quiz[i][0]));return all}
+function qTick(){if(!QZ||!QZ.exam||QZ.done)return;const left=Math.max(0,QZ.limit-((Date.now()-QZ.t0)/1000|0));const el=$('#qzTimer');if(el)el.textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;if(left<=0)qFinish()}
+function qStart(){const exam=qMode.get()==='exam';let pool=qPoolIdx(qPool.get());
+  if(!pool.length){$('#qzBody').innerHTML=`<p class="muted">${qPool.get()==='wrong'?'ما عندك أخطاء مسجلة بعد. ابدأ بكل الأسئلة.':'ما في أقسام ضعيفة بعد. حل الاختبار أولاً.'}</p>`;return}
+  pool=shuffle(pool);if(exam)pool=pool.slice(0,20);
+  QZ={exam,pool,i:0,ans:[],t0:Date.now(),limit:15*60,timer:null,done:false};
+  if(exam)QZ.timer=setInterval(qTick,1000);qShow()}
+function qShow(){const i=QZ.pool[QZ.i],q=DATA.quiz[i];
+  $('#qzBody').innerHTML=`<div class="qmeta"><span>سؤال ${QZ.i+1} من ${QZ.pool.length}</span><span class="chip">${secTitle($('#'+q[0]))}</span>${QZ.exam?'<span class="spacer"></span><span>الوقت الباقي</span><span class="timer" id="qzTimer"></span>':''}</div><div id="qzQ"></div><div class="row end"><button class="btn pri" id="qzNx" disabled>${QZ.i===QZ.pool.length-1?'النتيجة':'التالي'}</button></div>`;
+  qTick();
+  QZ.r=renderQ($('#qzQ'),q,{feedback:!QZ.exam,onAnswer:(ok,k)=>{QZ.ans[QZ.i]={i,ok,k};record(i,ok);$('#qzNx').disabled=false;$('#qzNx').focus({preventScroll:true})}});
+  $('#qzNx').onclick=()=>{QZ.i++;QZ.i<QZ.pool.length?qShow():qFinish()}}
+function qFinish(){if(QZ.done)return;QZ.done=true;clearInterval(QZ.timer);const n=QZ.pool.length,r=QZ.ans.filter(x=>x&&x.ok).length,pct=Math.round(r/n*100);
+  const by={};QZ.pool.forEach((qi,j)=>{const s=DATA.quiz[qi][0];by[s]=by[s]||{r:0,n:0};by[s].n++;if(QZ.ans[j]&&QZ.ans[j].ok)by[s].r++});
+  const wrong=QZ.pool.filter((qi,j)=>!QZ.ans[j]||!QZ.ans[j].ok);
+  if(QZ.exam){const h=store.get('exams',[]);h.unshift({d:Date.now(),r,n});store.set('exams',h.slice(0,5))}
+  $('#qzBody').innerHTML=`<p class="qq">النتيجة: ${r} من ${n} (${pct}%)</p>
+   <div class="tw"><table><thead><tr><th>القسم</th><th class="c">صح</th><th></th></tr></thead><tbody>${Object.entries(by).map(([s,v])=>`<tr><td>${secTitle($('#'+s))}</td><td class="c mono">${v.r}/${v.n}</td><td>${v.r<v.n?`<a href="#${s}">راجع القسم</a>`:'<span class="muted">تمام</span>'}</td></tr>`).join('')}</tbody></table></div>
+   ${wrong.length?`<h3>الأسئلة التي أخطأت فيها</h3><ul>${wrong.map(qi=>`<li>${esc(DATA.quiz[qi][1])} الجواب: <b>${esc(DATA.quiz[qi][2][DATA.quiz[qi][3]])}</b></li>`).join('')}</ul><button class="btn pri" id="qzRetry">أعد الأسئلة الخاطئة</button>`:'<p><span class="verdict ok">ولا غلطة. انتقل لبطاقات الحفظ.</span></p>'}`;
+  const rb=$('#qzRetry');if(rb)rb.onclick=()=>{QZ={exam:false,pool:shuffle(wrong),i:0,ans:[],done:false};qShow()};histUI()}
+function histUI(){const h=store.get('exams',[]);$('#qzHistory').textContent=h.length?'آخر امتحاناتك: '+h.map(x=>`${x.r}/${x.n}`).join('، '):''}
+$('#qzStart').onclick=()=>{if(QZ&&!QZ.done&&QZ.ans.length&&!confirm('في اختبار شغّال. تبدأ من جديد؟'))return;if(QZ)clearInterval(QZ.timer);qStart()};histUI();
+
+/* deck */
+let boxes=store.get('cards',null)||DATA.cards.map(()=>1);if(boxes.length!==DATA.cards.length)boxes=DATA.cards.map((_,i)=>boxes[i]||1);
+const session=store.get('session',0)+1;store.set('session',session);
+let queue=[],qpos=0;
+function buildQueue(all){queue=shuffle(DATA.cards.map((_,i)=>i).filter(i=>all||boxes[i]===1||(boxes[i]===2&&session%2===0)||(boxes[i]===3&&session%4===0)));if(!queue.length)queue=shuffle(DATA.cards.map((_,i)=>i));qpos=0;deckShow()}
+function deckShow(){const c=$('#fc');c.classList.add('noanim');c.classList.remove('flip');void c.offsetWidth;c.classList.remove('noanim');
+  const b=[1,2,3].map(x=>boxes.filter(y=>y===x).length);$('#boxes').innerHTML=`<span>الصندوق 1: ${b[0]}</span><span>الصندوق 2: ${b[1]}</span><span>الصندوق 3: ${b[2]}</span>`;
+  if(qpos>=queue.length){$('#fcF').textContent='خلصت بطاقات هذه الجلسة';$('#fcB').textContent='ارجع بكرة، أو اضغط «راجع كل البطاقات».';$('#fcPos').textContent='';$('#fcAgain').disabled=$('#fcKnow').disabled=true;return}
+  $('#fcAgain').disabled=$('#fcKnow').disabled=false;const i=queue[qpos];$('#fcF').textContent=DATA.cards[i][0];$('#fcB').textContent=DATA.cards[i][1];$('#fcPos').textContent=`${qpos+1} من ${queue.length}، الصندوق ${boxes[i]}. اضغط البطاقة أو مسافة لتقلبها.`}
+function grade(know){if(qpos>=queue.length)return;const i=queue[qpos];boxes[i]=know?Math.min(3,boxes[i]+1):1;store.set('cards',boxes);if(!know)queue.push(i);qpos++;deckShow()}
+function deckJump(i){queue=[i,...shuffle(DATA.cards.map((_,j)=>j).filter(j=>j!==i))];qpos=0;deckShow()}
+$('#fc').onclick=()=>$('#fc').classList.toggle('flip');$('#fcAgain').onclick=()=>grade(false);$('#fcKnow').onclick=()=>grade(true);
+$('#fcAll').onclick=()=>buildQueue(true);$('#fcResetBoxes').onclick=()=>{if(confirm('ترجع كل البطاقات للصندوق 1؟')){boxes=DATA.cards.map(()=>1);store.set('cards',boxes);buildQueue(true)}};
+buildQueue(false);
+
+keyScope=(e,inBtn)=>{
+  if(curId==='seqs'){if(e.key===' '&&!inBtn){e.preventDefault();PL.playing?plPause():plPlay();return true}if(e.key==='ArrowLeft'&&!inBtn){plPause();plNext();return true}if(e.key==='ArrowRight'&&!inBtn){plPause();$('#predict').hidden=true;plSeek(PL.i-1);return true}}
+  if(curId==='cards'){if(e.key===' '&&!inBtn){e.preventDefault();$('#fc').classList.toggle('flip');return true}if(e.key==='1'){grade(false);return true}if(e.key==='2'){grade(true);return true}}
+  if(curId==='quiz'&&QZ&&!QZ.done&&QZ.r){if(/^[1-4]$/.test(e.key)){QZ.r.pickNum(+e.key);return true}if(e.key==='Enter'&&!inBtn){const b=$('#qzNx');if(b&&!b.disabled)b.click();return true}}
+  return false};
+
+const h=location.hash.slice(1);
+if(h&&$('#'+h))setTimeout(()=>go(h),60);
+else{const pos=store.get('pos',null);if(pos&&pos!=='map'&&$('#'+pos))setTimeout(()=>toast('وقفت آخر مرة عند: '+secTitle($('#'+pos)),'تابع من هناك',()=>go(pos)),700)}
+/* bidi: keep tokens like D−, +5V, 1.x readable inside Arabic text */
+const BIDI=/[+−][0-9A-Za-z.]+|[0-9A-Za-z.]*[A-Za-z0-9][+−]|\d+\.[A-Za-z]\b/g;
+const SKIP='bdi,.en,.mono,code,svg,script,style,textarea,.bits,.pkt,.plug,kbd';
+function fixBidi(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const hits=[];
+  for(let n=w.nextNode();n;n=w.nextNode()){BIDI.lastIndex=0;if(BIDI.test(n.data)&&n.parentElement&&!n.parentElement.closest(SKIP))hits.push(n)}
+  hits.forEach(n=>{const f=document.createDocumentFragment();let last=0;n.data.replace(BIDI,(m,i)=>{f.append(n.data.slice(last,i));const b=document.createElement('bdi');b.dir='ltr';b.textContent=m;f.append(b);last=i+m.length});f.append(n.data.slice(last));n.replaceWith(f)})}
+fixBidi($('.content'));
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)fixBidi(n);else if(n.nodeType===3&&n.parentElement)fixBidi(n.parentElement)}))).observe($('.content'),{childList:true,subtree:true});
+document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>
